@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildPrefixAdder,
-  compareAllPrefixAdders,
-} from '../src/core/vlsi/prefixAdders';
-import {
-  buildMultiplier,
-} from '../src/core/vlsi/multipliers';
+import { buildPrefixAdder, compareAllPrefixAdders } from '../src/core/vlsi/prefixAdders';
+import { buildMultiplier } from '../src/core/vlsi/multipliers';
 import {
   SYSTOLIC_WORKLOADS,
   computeAllSystolicCycles,
   computeGoldenGemm,
 } from '../src/core/vlsi/systolicArray';
-import type {
-  MultiplierArch,
-  PrefixArch,
-  SystolicDataflow,
-} from '../src/core/types';
+import type { MultiplierArch, PrefixArch, SystolicDataflow } from '../src/core/types';
 
 const prefixArchitectures: PrefixArch[] = [
   'ripple',
@@ -25,11 +16,7 @@ const prefixArchitectures: PrefixArch[] = [
   'han-carlson',
 ];
 
-const multiplierArchitectures: MultiplierArch[] = [
-  'array',
-  'booth4-wallace',
-  'booth4-dadda',
-];
+const multiplierArchitectures: MultiplierArch[] = ['array', 'booth4-wallace', 'booth4-dadda'];
 
 const widths = [4, 8, 16, 32] as const;
 const multiplierWidths = [4, 8, 16] as const;
@@ -71,22 +58,13 @@ describe('VLSI studio algorithms', () => {
         ];
         const random = makeRandom(width * 9137 + 27);
         for (let index = 0; index < 12; index += 1) {
-          vectors.push([
-            BigInt(random()) & mask,
-            BigInt(random()) & mask,
-          ]);
+          vectors.push([BigInt(random()) & mask, BigInt(random()) & mask]);
         }
 
         for (const arch of prefixArchitectures) {
           for (const [a, b] of vectors) {
             for (const cin of [0, 1] as const) {
-              const graph = buildPrefixAdder(
-                arch,
-                width,
-                toHex(a, width),
-                toHex(b, width),
-                cin,
-              );
+              const graph = buildPrefixAdder(arch, width, toHex(a, width), toHex(b, width), cin);
               const total = a + b + BigInt(cin);
               expect(graph.sumHex).toBe(toHex(total, width));
               expect(graph.cout).toBe(Number(total >> BigInt(width)));
@@ -138,10 +116,7 @@ describe('VLSI studio algorithms', () => {
         ];
         const random = makeRandom(width * 1459 + 41);
         for (let index = 0; index < 14; index += 1) {
-          vectors.push([
-            BigInt(random()) & mask,
-            BigInt(random()) & mask,
-          ]);
+          vectors.push([BigInt(random()) & mask, BigInt(random()) & mask]);
         }
 
         for (const isSigned of [false, true]) {
@@ -156,32 +131,19 @@ describe('VLSI studio algorithms', () => {
               );
               const arithmeticA = isSigned ? signedValue(a, width) : a;
               const arithmeticB = isSigned ? signedValue(b, width) : b;
-              expect(analysis.productHex).toBe(
-                toHex(arithmeticA * arithmeticB, width * 2),
-              );
+              expect(analysis.productHex).toBe(toHex(arithmeticA * arithmeticB, width * 2));
               expect(analysis.stages.length).toBeGreaterThan(0);
-              expect(analysis.stages[analysis.stages.length - 1]?.maxHeight ?? Infinity)
-                .toBeLessThanOrEqual(2);
+              expect(
+                analysis.stages[analysis.stages.length - 1]?.maxHeight ?? Infinity,
+              ).toBeLessThanOrEqual(2);
               expect(analysis.totalFA).toBeGreaterThanOrEqual(0);
               expect(analysis.totalHA).toBeGreaterThanOrEqual(0);
             }
           }
 
-          const arrayMetrics = buildMultiplier(
-            'array',
-            width,
-            '0',
-            '0',
-            isSigned,
-          ).metrics;
+          const arrayMetrics = buildMultiplier('array', width, '0', '0', isSigned).metrics;
           for (const arch of ['booth4-wallace', 'booth4-dadda'] as const) {
-            const metrics = buildMultiplier(
-              arch,
-              width,
-              '0',
-              '0',
-              isSigned,
-            ).metrics;
+            const metrics = buildMultiplier(arch, width, '0', '0', isSigned).metrics;
             expect(metrics.logicLevels).toBeLessThanOrEqual(arrayMetrics.logicLevels);
             expect(metrics.estDelayPs).toBeLessThanOrEqual(arrayMetrics.estDelayPs);
           }
@@ -191,19 +153,12 @@ describe('VLSI studio algorithms', () => {
   });
 
   describe('systolic arrays', () => {
-    const dataflows: SystolicDataflow[] = [
-      'weight-stationary',
-      'output-stationary',
-    ];
+    const dataflows: SystolicDataflow[] = ['weight-stationary', 'output-stationary'];
 
     for (const workload of SYSTOLIC_WORKLOADS) {
       for (const dataflow of dataflows) {
         it(`${workload.id} completes correctly with ${dataflow}`, () => {
-          const snapshots = computeAllSystolicCycles(
-            workload.matrixA,
-            workload.matrixB,
-            dataflow,
-          );
+          const snapshots = computeAllSystolicCycles(workload.matrixA, workload.matrixB, dataflow);
           const finalSnapshot = snapshots[snapshots.length - 1];
           expect(finalSnapshot).toBeDefined();
           expect(finalSnapshot?.verified).toBe(true);

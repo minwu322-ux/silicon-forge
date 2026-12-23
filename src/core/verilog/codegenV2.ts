@@ -1,6 +1,11 @@
 import type { VerilogBundle } from '../types';
 
-const bundle = (topModule: string, rtl: string, testbench: string): VerilogBundle => ({ rtl, testbench, topModule, warnings: [] });
+const bundle = (topModule: string, rtl: string, testbench: string): VerilogBundle => ({
+  rtl,
+  testbench,
+  topModule,
+  warnings: [],
+});
 
 export function generateRiscvCoreVerilog(): VerilogBundle {
   const topModule = 'siliconforge_riscv_core';

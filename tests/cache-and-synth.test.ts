@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { CacheConfig } from '../src/core/types';
 import { CACHE_TRACES, simulateCache } from '../src/core/vlsi/cacheSim';
-import { compareFma, decodeFloat16, decodeFloat32, FMA_PRESETS, toggleIeeeBit } from '../src/core/vlsi/ieee754';
+import {
+  compareFma,
+  decodeFloat16,
+  decodeFloat32,
+  FMA_PRESETS,
+  toggleIeeeBit,
+} from '../src/core/vlsi/ieee754';
 import { LOGIC_PRESETS, minimizeKMap4 } from '../src/core/vlsi/logicSynth';
 
 const baseCacheConfig: CacheConfig = {
@@ -26,9 +32,7 @@ function evaluateSop(expression: string, minterm: number): boolean {
   if (expression === '0') return false;
   if (expression === '1') return true;
 
-  const values = ['A', 'B', 'C', 'D'].map(
-    (_, index) => ((minterm >> (3 - index)) & 1) === 1,
-  );
+  const values = ['A', 'B', 'C', 'D'].map((_, index) => ((minterm >> (3 - index)) & 1) === 1);
 
   return expression.split(' + ').some((term) => {
     let index = 0;
@@ -36,9 +40,7 @@ function evaluateSop(expression: string, minterm: number): boolean {
 
     while (index < term.length) {
       const variable = term[index];
-      const variableIndex = variable === undefined
-        ? -1
-        : ['A', 'B', 'C', 'D'].indexOf(variable);
+      const variableIndex = variable === undefined ? -1 : ['A', 'B', 'C', 'D'].indexOf(variable);
 
       if (variableIndex < 0) {
         throw new Error(`Unexpected literal in minimized expression: ${term}`);
@@ -113,14 +115,8 @@ describe('cache simulator', () => {
 
   it('reduces stride-conflict misses sharply with four-way associativity', () => {
     const trace = traceById('stride-thrash');
-    const directMapped = simulateCache(
-      { ...baseCacheConfig, associativity: 1 },
-      trace.accesses,
-    );
-    const fourWay = simulateCache(
-      { ...baseCacheConfig, associativity: 4 },
-      trace.accesses,
-    );
+    const directMapped = simulateCache({ ...baseCacheConfig, associativity: 1 }, trace.accesses);
+    const fourWay = simulateCache({ ...baseCacheConfig, associativity: 4 }, trace.accesses);
     const directFinal = directMapped[directMapped.length - 1];
     const fourWayFinal = fourWay[fourWay.length - 1];
 
@@ -139,11 +135,9 @@ describe('cache simulator', () => {
     expect(finalSnapshot!.writebacks).toBeGreaterThan(0);
 
     for (const snapshot of snapshots) {
-      expect(
-        snapshot.compulsoryMisses +
-          snapshot.capacityMisses +
-          snapshot.conflictMisses,
-      ).toBe(snapshot.misses);
+      expect(snapshot.compulsoryMisses + snapshot.capacityMisses + snapshot.conflictMisses).toBe(
+        snapshot.misses,
+      );
       expect(snapshot.amatCycles).toBeGreaterThanOrEqual(baseCacheConfig.hitCycles);
     }
   });
@@ -169,18 +163,7 @@ describe('four-variable Quine–McCluskey synthesis', () => {
 
 describe('IEEE-754 encoding and FMA', () => {
   it('round-trips representative values, signed zero, infinities, NaN, and subnormals', () => {
-    const fp32Values = [
-      0,
-      -0,
-      1,
-      -2.5,
-      3.14,
-      Infinity,
-      -Infinity,
-      NaN,
-      2 ** -149,
-      -(2 ** -149),
-    ];
+    const fp32Values = [0, -0, 1, -2.5, 3.14, Infinity, -Infinity, NaN, 2 ** -149, -(2 ** -149)];
 
     for (const value of fp32Values) {
       const encoded = decodeFloat32(value);
@@ -194,18 +177,7 @@ describe('IEEE-754 encoding and FMA', () => {
       }
     }
 
-    const fp16Values = [
-      0,
-      -0,
-      1,
-      -2.5,
-      3.14,
-      Infinity,
-      -Infinity,
-      NaN,
-      2 ** -24,
-      -(2 ** -24),
-    ];
+    const fp16Values = [0, -0, 1, -2.5, 3.14, Infinity, -Infinity, NaN, 2 ** -24, -(2 ** -24)];
 
     for (const value of fp16Values) {
       const encoded = decodeFloat16(value);

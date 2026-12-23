@@ -16,10 +16,12 @@ import DspStudio from './components/vlsi/DspStudio';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable
-    || target instanceof HTMLInputElement
-    || target instanceof HTMLTextAreaElement
-    || target instanceof HTMLSelectElement;
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
 }
 
 export default function App() {
@@ -37,7 +39,14 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isTypingTarget(event.target) || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (
+        isTypingTarget(event.target) ||
+        event.repeat ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return;
       if (event.code === 'Space') {
         event.preventDefault();
         setRunning(!running);
@@ -65,11 +74,21 @@ export default function App() {
           <section className="min-h-0 flex-1">
             <SchematicCanvas />
           </section>
-          <div className={`shrink-0 border-t border-[var(--sf-border)] transition-[height] ${waveformOpen ? 'h-[210px]' : 'h-9'}`}>
-            <button type="button" onClick={() => setWaveformOpen((open) => !open)} className="h-9 w-full px-4 text-left text-xs text-[var(--sf-muted)]">
+          <div
+            className={`shrink-0 border-t border-[var(--sf-border)] transition-[height] ${waveformOpen ? 'h-[210px]' : 'h-9'}`}
+          >
+            <button
+              type="button"
+              onClick={() => setWaveformOpen((open) => !open)}
+              className="h-9 w-full px-4 text-left text-xs text-[var(--sf-muted)]"
+            >
               {waveformOpen ? '⌄ Waveform' : '⌃ Waveform'}
             </button>
-            {waveformOpen && <div className="h-[174px]"><WaveformDock /></div>}
+            {waveformOpen && (
+              <div className="h-[174px]">
+                <WaveformDock />
+              </div>
+            )}
           </div>
         </main>
       ) : (

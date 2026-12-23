@@ -15,7 +15,8 @@ import {
 import { SYSTOLIC_WORKLOADS } from '../../core/vlsi/systolicArray';
 import { useIdeStore } from '../../store/useIdeStore';
 
-type Source = 'schematic' | 'prefix-adder' | 'multiplier' | 'systolic' | 'riscv-core' | 'cache-controller';
+type Source =
+  'schematic' | 'prefix-adder' | 'multiplier' | 'systolic' | 'riscv-core' | 'cache-controller';
 type Artifact = 'rtl' | 'testbench';
 
 const sourceOptions: Array<{ id: Source; label: string }> = [
@@ -92,23 +93,12 @@ export function VerilogPanel() {
   const bundle: VerilogBundle = useMemo(() => {
     switch (source) {
       case 'prefix-adder':
-        return generatePrefixAdderVerilog(
-          prefixConfig.arch,
-          prefixConfig.width as 4 | 8 | 16 | 32,
-        );
+        return generatePrefixAdderVerilog(prefixConfig.arch, prefixConfig.width as 4 | 8 | 16 | 32);
       case 'multiplier':
-        return generateMultiplierVerilog(
-          multConfig.arch,
-          multConfig.width as 4 | 8 | 16,
-        );
+        return generateMultiplierVerilog(multConfig.arch, multConfig.width as 4 | 8 | 16);
       case 'systolic': {
-        const workload = SYSTOLIC_WORKLOADS.find(
-          (item) => item.id === systolicConfig.workloadId,
-        );
-        return generateSystolicVerilog(
-          workload?.size ?? 4,
-          systolicConfig.dataflow,
-        );
+        const workload = SYSTOLIC_WORKLOADS.find((item) => item.id === systolicConfig.workloadId);
+        return generateSystolicVerilog(workload?.size ?? 4, systolicConfig.dataflow);
       }
       case 'cache-controller':
         return generateCacheControllerVerilog();
@@ -141,12 +131,14 @@ export function VerilogPanel() {
   return (
     <section
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-[var(--panel-border)] bg-[var(--panel-bg)] text-[var(--panel-text)]"
-      style={{
-        '--panel-bg': 'var(--surface, #111827)',
-        '--panel-border': 'var(--border, #273449)',
-        '--panel-text': 'var(--text-primary, #e2e8f0)',
-        '--panel-muted': 'var(--text-muted, #94a3b8)',
-      } as React.CSSProperties}
+      style={
+        {
+          '--panel-bg': 'var(--surface, #111827)',
+          '--panel-border': 'var(--border, #273449)',
+          '--panel-text': 'var(--text-primary, #e2e8f0)',
+          '--panel-muted': 'var(--text-muted, #94a3b8)',
+        } as React.CSSProperties
+      }
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--panel-border)] px-4 py-3">
         <div className="flex items-center gap-2">
@@ -168,7 +160,11 @@ export function VerilogPanel() {
             onClick={() => void copyCode()}
             type="button"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Clipboard className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+            ) : (
+              <Clipboard className="h-3.5 w-3.5" />
+            )}
             {copied ? 'Copied!' : 'Copy'}
           </button>
           <button
@@ -183,7 +179,10 @@ export function VerilogPanel() {
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--panel-border)] px-4 py-3">
-        <nav aria-label="Verilog source" className="flex flex-wrap gap-1 rounded-lg bg-black/15 p-1">
+        <nav
+          aria-label="Verilog source"
+          className="flex flex-wrap gap-1 rounded-lg bg-black/15 p-1"
+        >
           {sourceOptions.map((option) => (
             <button
               aria-pressed={source === option.id}
@@ -200,11 +199,16 @@ export function VerilogPanel() {
             </button>
           ))}
         </nav>
-        <div aria-label="Generated file" className="flex rounded-lg border border-[var(--panel-border)] p-0.5">
+        <div
+          aria-label="Generated file"
+          className="flex rounded-lg border border-[var(--panel-border)] p-0.5"
+        >
           <button
             aria-pressed={artifact === 'rtl'}
             className={`rounded-md px-3 py-1.5 text-xs transition ${
-              artifact === 'rtl' ? 'bg-white/10 text-[var(--panel-text)]' : 'text-[var(--panel-muted)]'
+              artifact === 'rtl'
+                ? 'bg-white/10 text-[var(--panel-text)]'
+                : 'text-[var(--panel-muted)]'
             }`}
             onClick={() => setArtifact('rtl')}
             type="button"
@@ -214,7 +218,9 @@ export function VerilogPanel() {
           <button
             aria-pressed={artifact === 'testbench'}
             className={`rounded-md px-3 py-1.5 text-xs transition ${
-              artifact === 'testbench' ? 'bg-white/10 text-[var(--panel-text)]' : 'text-[var(--panel-muted)]'
+              artifact === 'testbench'
+                ? 'bg-white/10 text-[var(--panel-text)]'
+                : 'text-[var(--panel-muted)]'
             }`}
             onClick={() => setArtifact('testbench')}
             type="button"

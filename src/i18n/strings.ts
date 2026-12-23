@@ -1,71 +1,74 @@
 import type { Locale } from '../core/types';
 
-export const LOCALES: Record<Locale, {
-  brand: string;
-  modes: {
-    schematic: string;
-    prefixAdder: string;
-    multiplier: string;
-    systolic: string;
-    riscv: string;
-    cache: string;
-    logicFp: string;
-    verilog: string;
-    noc: string;
-    tomasulo: string;
-    dsp: string;
-  };
-  controls: {
-    play: string;
-    pause: string;
-    step: string;
-    reset: string;
-    criticalPath: string;
-    exportJson: string;
-    vcd: string;
-    copy: string;
-    download: string;
-  };
-  palette: {
-    title: string;
-    search: string;
-    inputs: string;
-    logic: string;
-    arithmetic: string;
-    sequential: string;
-    output: string;
-  };
-  inspector: {
-    title: string;
-    properties: string;
-    node: string;
-    wire: string;
-    label: string;
-    width: string;
-    value: string;
-    operation: string;
-    watch: string;
-    noSelection: string;
-  };
-  metrics: {
-    title: string;
-    delay: string;
-    area: string;
-    gates: string;
-    fanout: string;
-    energy: string;
-    cycles: string;
-    utilization: string;
-    verified: string;
-  };
-  topBar: {
-    project: string;
-    clock: string;
-    export: string;
-    theme: string;
-    language: string;
-  };
-}> = {
+export const LOCALES: Record<
+  Locale,
+  {
+    brand: string;
+    modes: {
+      schematic: string;
+      prefixAdder: string;
+      multiplier: string;
+      systolic: string;
+      riscv: string;
+      cache: string;
+      logicFp: string;
+      verilog: string;
+      noc: string;
+      tomasulo: string;
+      dsp: string;
+    };
+    controls: {
+      play: string;
+      pause: string;
+      step: string;
+      reset: string;
+      criticalPath: string;
+      exportJson: string;
+      vcd: string;
+      copy: string;
+      download: string;
+    };
+    palette: {
+      title: string;
+      search: string;
+      inputs: string;
+      logic: string;
+      arithmetic: string;
+      sequential: string;
+      output: string;
+    };
+    inspector: {
+      title: string;
+      properties: string;
+      node: string;
+      wire: string;
+      label: string;
+      width: string;
+      value: string;
+      operation: string;
+      watch: string;
+      noSelection: string;
+    };
+    metrics: {
+      title: string;
+      delay: string;
+      area: string;
+      gates: string;
+      fanout: string;
+      energy: string;
+      cycles: string;
+      utilization: string;
+      verified: string;
+    };
+    topBar: {
+      project: string;
+      clock: string;
+      export: string;
+      theme: string;
+      language: string;
+    };
+  }
+> = {
   en: {
     brand: 'SiliconForge',
     modes: {

@@ -56,19 +56,30 @@ const gateExpression = (kind: CircuitNode['kind'], args: string[]): string => {
   const a = args[0] ?? "1'b0";
   const b = args[1] ?? "1'b0";
   switch (kind) {
-    case 'AND': return `(${a} & ${b})`;
-    case 'OR': return `(${a} | ${b})`;
-    case 'XOR': return `(${a} ^ ${b})`;
-    case 'NAND': return `~(${a} & ${b})`;
-    case 'NOR': return `~(${a} | ${b})`;
-    case 'NOT': return `~${a}`;
-    case 'MUX2': return `(${args[2] ?? "1'b0"} ? ${b} : ${a})`;
-    case 'ADD': return `(${a} + ${b})`;
-    case 'SUB': return `(${a} - ${b})`;
-    case 'MUL': return `(${a} * ${b})`;
+    case 'AND':
+      return `(${a} & ${b})`;
+    case 'OR':
+      return `(${a} | ${b})`;
+    case 'XOR':
+      return `(${a} ^ ${b})`;
+    case 'NAND':
+      return `~(${a} & ${b})`;
+    case 'NOR':
+      return `~(${a} | ${b})`;
+    case 'NOT':
+      return `~${a}`;
+    case 'MUX2':
+      return `(${args[2] ?? "1'b0"} ? ${b} : ${a})`;
+    case 'ADD':
+      return `(${a} + ${b})`;
+    case 'SUB':
+      return `(${a} - ${b})`;
+    case 'MUL':
+      return `(${a} * ${b})`;
     case 'ALU':
       return `(${args[2] ?? "1'b0"} ? (${a} - ${b}) : (${a} + ${b}))`;
-    case 'CONST': return a;
+    case 'CONST':
+      return a;
     case 'SPLITTER':
     case 'PROBE':
       return a;
@@ -93,13 +104,14 @@ const makeSimpleTestbench = (
     .concat(hasClock ? ['.clk(clk)', '.rst_n(rst_n)'] : [])
     .join(',\n    ');
   const clock = hasClock
-    ? '  reg clk;\n  reg rst_n;\n  initial clk = 1\'b0;\n  always #5 clk = ~clk;\n'
+    ? "  reg clk;\n  reg rst_n;\n  initial clk = 1'b0;\n  always #5 clk = ~clk;\n"
     : '';
-  const reset = hasClock
-    ? '    rst_n = 1\'b0;\n    #12 rst_n = 1\'b1;\n'
-    : '';
+  const reset = hasClock ? "    rst_n = 1'b0;\n    #12 rst_n = 1'b1;\n" : '';
   const stimulus = inputPorts
-    .map((port, index) => `    ${port.name} = ${widthDecl(port.width) === '' ? '1\'b0' : `${port.width}'d${index}`};`)
+    .map(
+      (port, index) =>
+        `    ${port.name} = ${widthDecl(port.width) === '' ? "1'b0" : `${port.width}'d${index}`};`,
+    )
     .join('\n');
   return [
     '`timescale 1ns/1ps',
@@ -146,8 +158,12 @@ export const generateNetlistVerilog = (netlist: CircuitNetlist): VerilogBundle =
       }
     });
   });
-  const inputDecls = inputNodes.map((node, index) => `input ${widthDecl(node.width)}${inputNames[index]}`);
-  const outputDecls = outputNodes.map((node, index) => `output ${widthDecl(node.width)}${outputNames[index]}`);
+  const inputDecls = inputNodes.map(
+    (node, index) => `input ${widthDecl(node.width)}${inputNames[index]}`,
+  );
+  const outputDecls = outputNodes.map(
+    (node, index) => `output ${widthDecl(node.width)}${outputNames[index]}`,
+  );
   const clockDecls = hasClock ? ['input clk', 'input rst_n'] : [];
   const seenDecls = new Set<string>();
   const declarations = netlist.nodes
@@ -179,7 +195,9 @@ export const generateNetlistVerilog = (netlist: CircuitNetlist): VerilogBundle =
     if (node.kind === 'INPUT') {
       return;
     }
-    const args = node.inputs.map((port) => incoming.get(`${node.id}:${port.id}`) ?? binaryLiteral(node.value, port.width));
+    const args = node.inputs.map(
+      (port) => incoming.get(`${node.id}:${port.id}`) ?? binaryLiteral(node.value, port.width),
+    );
     const output = node.outputs[0];
     if (output === undefined) {
       return;
@@ -207,7 +225,8 @@ export const generateNetlistVerilog = (netlist: CircuitNetlist): VerilogBundle =
       body.push(`  assign ${outputNames[index]} = ${source};`);
     } else {
       const sourcePort = node.outputs[0];
-      const sourceName = sourcePort === undefined ? undefined : signalNames.get(`${node.id}:${sourcePort.id}`);
+      const sourceName =
+        sourcePort === undefined ? undefined : signalNames.get(`${node.id}:${sourcePort.id}`);
       body.push(`  assign ${outputNames[index]} = ${sourceName ?? "1'b0"};`);
     }
   });
@@ -245,7 +264,7 @@ const prefixParent = (arch: PrefixArch, bit: number, stage: number, _width: numb
   }
   if (arch === 'sklansky') {
     const group = 2 ** (stage + 1);
-    return (bit % group) >= distance ? bit - distance : bit;
+    return bit % group >= distance ? bit - distance : bit;
   }
   if (arch === 'han-carlson') {
     return bit >= distance && (bit % 2 === 1 || stage > 0) ? bit - distance : bit;
@@ -253,7 +272,10 @@ const prefixParent = (arch: PrefixArch, bit: number, stage: number, _width: numb
   return bit >= distance ? bit - distance : bit;
 };
 
-export const generatePrefixAdderVerilog = (arch: PrefixArch, width: 4 | 8 | 16 | 32): VerilogBundle => {
+export const generatePrefixAdderVerilog = (
+  arch: PrefixArch,
+  width: 4 | 8 | 16 | 32,
+): VerilogBundle => {
   const topModule = `prefix_${arch.replace(/-/g, '_')}_${width}`;
   const stages = arch === 'ripple' ? width : Math.ceil(Math.log2(width));
   const lines: string[] = [
@@ -278,7 +300,9 @@ export const generatePrefixAdderVerilog = (arch: PrefixArch, width: 4 | 8 | 16 |
         assignments.push(`g[${stage + 1}][${bit}] = g[${stage}][${bit}];`);
       } else {
         assignments.push(`p[${stage + 1}][${bit}] = p[${stage}][${bit}] & p[${stage}][${parent}];`);
-        assignments.push(`g[${stage + 1}][${bit}] = g[${stage}][${bit}] | (p[${stage}][${bit}] & g[${stage}][${parent}]);`);
+        assignments.push(
+          `g[${stage + 1}][${bit}] = g[${stage}][${bit}] | (p[${stage}][${bit}] & g[${stage}][${parent}]);`,
+        );
       }
     }
     lines.push(`  // Prefix stage ${stage}: distance ${2 ** stage}.`);
@@ -381,7 +405,10 @@ export const generateMultiplierVerilog = (
   return { rtl, testbench: tb, topModule, warnings: [] };
 };
 
-export const generateSystolicVerilog = (size: number, dataflow: SystolicDataflow): VerilogBundle => {
+export const generateSystolicVerilog = (
+  size: number,
+  dataflow: SystolicDataflow,
+): VerilogBundle => {
   const n = Math.max(1, Math.trunc(size));
   const topModule = `systolic_${dataflow.replace(/-/g, '_')}_${n}`;
   const matrixWidth = n * n * 8;
@@ -416,7 +443,9 @@ export const generateSystolicVerilog = (size: number, dataflow: SystolicDataflow
       for (let k = 0; k < n; k += 1) {
         terms.push(`a[${row * n + k}] * b[${k * n + col}]`);
       }
-      rtlLines.push(`  assign c_matrix[${index * productWidth} +: ${productWidth}] = ${terms.join(' + ')};`);
+      rtlLines.push(
+        `  assign c_matrix[${index * productWidth} +: ${productWidth}] = ${terms.join(' + ')};`,
+      );
     }
   }
   rtlLines.push('endmodule', '');
@@ -440,10 +469,7 @@ export const generateSystolicVerilog = (size: number, dataflow: SystolicDataflow
     tbLines.push(`    a_matrix[${index * 8} +: 8] = ${index + 1};`);
     tbLines.push(`    b_matrix[${index * 8} +: 8] = ${index + 1};`);
   }
-  tbLines.push(
-    '    #2 start = 0;',
-    '    #10;',
-  );
+  tbLines.push('    #2 start = 0;', '    #10;');
   for (let row = 0; row < n; row += 1) {
     for (let col = 0; col < n; col += 1) {
       let expected = 0;
@@ -451,7 +477,9 @@ export const generateSystolicVerilog = (size: number, dataflow: SystolicDataflow
         expected += (row * n + k + 1) * (k * n + col + 1);
       }
       const index = row * n + col;
-      tbLines.push(`    if ($signed(c_matrix[${index * productWidth} +: ${productWidth}]) !== ${expected}) $fatal(1, "systolic mismatch");`);
+      tbLines.push(
+        `    if ($signed(c_matrix[${index * productWidth} +: ${productWidth}]) !== ${expected}) $fatal(1, "systolic mismatch");`,
+      );
     }
   }
   tbLines.push('    $display("PASS");', '    $finish;', '  end', 'endmodule', '');

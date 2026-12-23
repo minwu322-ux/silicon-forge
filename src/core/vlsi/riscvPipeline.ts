@@ -80,16 +80,58 @@ nop`,
 ];
 
 const ABI_REGISTERS: Readonly<Record<string, number>> = {
-  zero: 0, ra: 1, sp: 2, gp: 3, tp: 4,
-  t0: 5, t1: 6, t2: 7, s0: 8, fp: 8, s1: 9,
-  a0: 10, a1: 11, a2: 12, a3: 13, a4: 14, a5: 15, a6: 16, a7: 17,
-  s2: 18, s3: 19, s4: 20, s5: 21, s6: 22, s7: 23, s8: 24, s9: 25,
-  s10: 26, s11: 27, t3: 28, t4: 29, t5: 30, t6: 31,
+  zero: 0,
+  ra: 1,
+  sp: 2,
+  gp: 3,
+  tp: 4,
+  t0: 5,
+  t1: 6,
+  t2: 7,
+  s0: 8,
+  fp: 8,
+  s1: 9,
+  a0: 10,
+  a1: 11,
+  a2: 12,
+  a3: 13,
+  a4: 14,
+  a5: 15,
+  a6: 16,
+  a7: 17,
+  s2: 18,
+  s3: 19,
+  s4: 20,
+  s5: 21,
+  s6: 22,
+  s7: 23,
+  s8: 24,
+  s9: 25,
+  s10: 26,
+  s11: 27,
+  t3: 28,
+  t4: 29,
+  t5: 30,
+  t6: 31,
 };
 
 const SUPPORTED_OPS = new Set<RiscvOpcode>([
-  'ADD', 'SUB', 'ADDI', 'AND', 'OR', 'XOR', 'SLT', 'SLL', 'SRL',
-  'MUL', 'LW', 'SW', 'BEQ', 'BNE', 'JAL', 'NOP',
+  'ADD',
+  'SUB',
+  'ADDI',
+  'AND',
+  'OR',
+  'XOR',
+  'SLT',
+  'SLL',
+  'SRL',
+  'MUL',
+  'LW',
+  'SW',
+  'BEQ',
+  'BNE',
+  'JAL',
+  'NOP',
 ]);
 
 interface SourceLine {
@@ -112,14 +154,20 @@ function parseInteger(token: string): number | null {
   return Number.isFinite(value) && Number.isInteger(value) ? value : null;
 }
 
-export function assembleRiscv(source: string): { instructions: RiscvInstruction[]; errors: string[] } {
+export function assembleRiscv(source: string): {
+  instructions: RiscvInstruction[];
+  errors: string[];
+} {
   const errors: string[] = [];
   const lines: SourceLine[] = [];
   const labels = new Map<string, number>();
   let pc = 0;
 
   source.split(/\r?\n/).forEach((raw, index) => {
-    const text = raw.replace(/#.*$/, '').replace(/\/\/.*$/, '').trim();
+    const text = raw
+      .replace(/#.*$/, '')
+      .replace(/\/\/.*$/, '')
+      .trim();
     if (text.length === 0) return;
 
     let remainder = text;
@@ -366,7 +414,14 @@ export function simulateRiscvCycles(
   const limit = Math.max(0, Math.floor(maxCycles));
 
   for (let cycle = 1; cycle <= limit; cycle += 1) {
-    if (ifEntry === null && idEntry === null && exEntry === null && memEntry === null && wbEntry === null && !byPc.has(pc)) {
+    if (
+      ifEntry === null &&
+      idEntry === null &&
+      exEntry === null &&
+      memEntry === null &&
+      wbEntry === null &&
+      !byPc.has(pc)
+    ) {
       break;
     }
 
@@ -387,10 +442,18 @@ export function simulateRiscvCycles(
     const readRegister = (register: number): number => {
       if (register === 0) return 0;
       if (enableForwarding) {
-        if (currentMem !== null && destination(currentMem.inst) === register && writesRegister(currentMem.inst)) {
+        if (
+          currentMem !== null &&
+          destination(currentMem.inst) === register &&
+          writesRegister(currentMem.inst)
+        ) {
           return resultValue(currentMem) | 0;
         }
-        if (wbEntry !== null && destination(wbEntry.inst) === register && writesRegister(wbEntry.inst)) {
+        if (
+          wbEntry !== null &&
+          destination(wbEntry.inst) === register &&
+          writesRegister(wbEntry.inst)
+        ) {
           return resultValue(wbEntry) | 0;
         }
       }
@@ -408,62 +471,107 @@ export function simulateRiscvCycles(
       if (enableForwarding) {
         for (const sourceReg of sourceRegisters(inst)) {
           if (sourceReg === 0) continue;
-          const producer = currentMem !== null && writesRegister(currentMem.inst) && destination(currentMem.inst) === sourceReg
-            ? currentMem
-            : wbEntry !== null && writesRegister(wbEntry.inst) && destination(wbEntry.inst) === sourceReg
-              ? wbEntry
-              : null;
+          const producer =
+            currentMem !== null &&
+            writesRegister(currentMem.inst) &&
+            destination(currentMem.inst) === sourceReg
+              ? currentMem
+              : wbEntry !== null &&
+                  writesRegister(wbEntry.inst) &&
+                  destination(wbEntry.inst) === sourceReg
+                ? wbEntry
+                : null;
           if (producer !== null) forwardCount += 1;
         }
       }
 
       switch (inst.op) {
-        case 'ADD': exResult = (left + right) | 0; break;
-        case 'SUB': exResult = (left - right) | 0; break;
-        case 'ADDI': exResult = (left + inst.imm) | 0; break;
-        case 'AND': exResult = left & right; break;
-        case 'OR': exResult = left | right; break;
-        case 'XOR': exResult = left ^ right; break;
-        case 'SLT': exResult = left < right ? 1 : 0; break;
-        case 'SLL': exResult = left << (right & 31); break;
-        case 'SRL': exResult = left >>> (right & 31); break;
-        case 'MUL': exResult = Math.imul(left, right); break;
+        case 'ADD':
+          exResult = (left + right) | 0;
+          break;
+        case 'SUB':
+          exResult = (left - right) | 0;
+          break;
+        case 'ADDI':
+          exResult = (left + inst.imm) | 0;
+          break;
+        case 'AND':
+          exResult = left & right;
+          break;
+        case 'OR':
+          exResult = left | right;
+          break;
+        case 'XOR':
+          exResult = left ^ right;
+          break;
+        case 'SLT':
+          exResult = left < right ? 1 : 0;
+          break;
+        case 'SLL':
+          exResult = left << (right & 31);
+          break;
+        case 'SRL':
+          exResult = left >>> (right & 31);
+          break;
+        case 'MUL':
+          exResult = Math.imul(left, right);
+          break;
         case 'LW':
-        case 'SW': exResult = (left + inst.imm) | 0; exStoreValue = right; break;
-        case 'BEQ': taken = left === right; redirectPc = inst.targetPc ?? inst.pc + inst.imm; break;
-        case 'BNE': taken = left !== right; redirectPc = inst.targetPc ?? inst.pc + inst.imm; break;
+        case 'SW':
+          exResult = (left + inst.imm) | 0;
+          exStoreValue = right;
+          break;
+        case 'BEQ':
+          taken = left === right;
+          redirectPc = inst.targetPc ?? inst.pc + inst.imm;
+          break;
+        case 'BNE':
+          taken = left !== right;
+          redirectPc = inst.targetPc ?? inst.pc + inst.imm;
+          break;
         case 'JAL':
           taken = true;
           redirectPc = inst.targetPc ?? inst.pc + inst.imm;
           exResult = inst.pc + 4;
           break;
-        case 'NOP': break;
+        case 'NOP':
+          break;
       }
     }
 
-    const loadUseStall = enableForwarding
-      && exEntry !== null
-      && exEntry.inst.op === 'LW'
-      && idEntry !== null
-      && sourceRegisters(idEntry.inst).some((register) => register !== 0 && register === exEntry?.inst.rd);
+    const loadUseStall =
+      enableForwarding &&
+      exEntry !== null &&
+      exEntry.inst.op === 'LW' &&
+      idEntry !== null &&
+      sourceRegisters(idEntry.inst).some(
+        (register) => register !== 0 && register === exEntry?.inst.rd,
+      );
 
-    const noForwardStall = !enableForwarding
-      && idEntry !== null
-      && sourceRegisters(idEntry.inst).some((register) =>
-        [exEntry, currentMem].some((producer) =>
-          producer !== null && writesRegister(producer.inst) && destination(producer.inst) === register,
+    const noForwardStall =
+      !enableForwarding &&
+      idEntry !== null &&
+      sourceRegisters(idEntry.inst).some((register) =>
+        [exEntry, currentMem].some(
+          (producer) =>
+            producer !== null &&
+            writesRegister(producer.inst) &&
+            destination(producer.inst) === register,
         ),
       );
 
     const shouldStall = loadUseStall || noForwardStall;
     const branchTaken = exEntry !== null && taken;
     const nextWb = currentMem;
-    const nextMem = exEntry === null ? null : {
-      inst: exEntry.inst,
-      aluResult: exResult,
-      memData: 0,
-      storeValue: exStoreValue,
-    };
+    const nextMem =
+      exEntry === null
+        ? null
+        : {
+            inst: exEntry.inst,
+            aluResult: exResult,
+            memData: 0,
+            storeValue: exStoreValue,
+          };
     let nextEx: PipelineEntry | null;
     let nextId: PipelineEntry | null;
     let nextIf: PipelineEntry | null;
@@ -485,7 +593,8 @@ export function simulateRiscvCycles(
       nextEx = idEntry;
       nextId = ifEntry;
       const fetched = byPc.get(pc);
-      nextIf = fetched === undefined ? null : { inst: fetched, aluResult: 0, memData: 0, storeValue: 0 };
+      nextIf =
+        fetched === undefined ? null : { inst: fetched, aluResult: 0, memData: 0, storeValue: 0 };
       if (fetched !== undefined) pc += 4;
     }
 
@@ -546,7 +655,12 @@ export function simulateRiscvCycles(
 
     if (branchTaken) {
       if (nextEx === null && byPc.has(pc)) {
-        nextIf = { inst: byPc.get(pc) as RiscvInstruction, aluResult: 0, memData: 0, storeValue: 0 };
+        nextIf = {
+          inst: byPc.get(pc) as RiscvInstruction,
+          aluResult: 0,
+          memData: 0,
+          storeValue: 0,
+        };
         pc += 4;
       }
     }
@@ -583,7 +697,10 @@ export function simulateRiscvCycles(
 
     if (branchTaken) {
       const redirected = byPc.get(pc);
-      nextIf = redirected === undefined ? null : { inst: redirected, aluResult: 0, memData: 0, storeValue: 0 };
+      nextIf =
+        redirected === undefined
+          ? null
+          : { inst: redirected, aluResult: 0, memData: 0, storeValue: 0 };
       if (redirected !== undefined) pc += 4;
     }
 

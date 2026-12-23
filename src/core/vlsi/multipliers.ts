@@ -1,10 +1,4 @@
-import {
-  BoothGroup,
-  DotStage,
-  MultiplierAnalysis,
-  MultiplierArch,
-  PpaMetrics,
-} from '../types';
+import { BoothGroup, DotStage, MultiplierAnalysis, MultiplierArch, PpaMetrics } from '../types';
 
 type SupportedWidth = 4 | 8 | 16;
 
@@ -24,17 +18,12 @@ const parseHex = (value: string, width: number): bigint => {
 
 const signedValue = (value: bigint, width: number): bigint => {
   const sign = 1n << BigInt(width - 1);
-  return (value & sign) !== 0n
-    ? value - (1n << BigInt(width))
-    : value;
+  return (value & sign) !== 0n ? value - (1n << BigInt(width)) : value;
 };
 
 const hexWidth = (value: bigint, width: number): string => {
   const digits = Math.ceil(width / 4);
-  return (value & ((1n << BigInt(width)) - 1n))
-    .toString(16)
-    .toUpperCase()
-    .padStart(digits, '0');
+  return (value & ((1n << BigInt(width)) - 1n)).toString(16).toUpperCase().padStart(digits, '0');
 };
 
 const initialHeights = (groups: BoothGroup[], outputWidth: number): number[] => {
@@ -67,15 +56,9 @@ const stageFromHeights = (
   totalDots: heights.reduce((sum, height) => sum + height, 0),
 });
 
-const reduceToTarget = (
-  initial: number[],
-  targets: number[],
-  label: string,
-): ReductionResult => {
+const reduceToTarget = (initial: number[], targets: number[], label: string): ReductionResult => {
   let heights = [...initial];
-  const stages: DotStage[] = [
-    stageFromHeights(0, 'partial products', heights, 0, 0),
-  ];
+  const stages: DotStage[] = [stageFromHeights(0, 'partial products', heights, 0, 0)];
   let totalFA = 0;
   let totalHA = 0;
 
@@ -123,9 +106,7 @@ const reduceToTarget = (
 
 const wallaceReduction = (initial: number[]): ReductionResult => {
   let heights = [...initial];
-  const stages: DotStage[] = [
-    stageFromHeights(0, 'partial products', heights, 0, 0),
-  ];
+  const stages: DotStage[] = [stageFromHeights(0, 'partial products', heights, 0, 0)];
   let totalFA = 0;
   let totalHA = 0;
   let stage = 1;
@@ -160,16 +141,13 @@ const daddaTargets = (maximum: number): number[] => {
   const ascending: number[] = [2, 3];
   while (ascending[ascending.length - 1] < maximum) {
     const last = ascending[ascending.length - 1];
-    ascending.push(Math.floor(last * 3 / 2));
+    ascending.push(Math.floor((last * 3) / 2));
   }
   ascending.pop();
   return ascending.reverse();
 };
 
-const makeArrayStages = (
-  groups: BoothGroup[],
-  width: number,
-): ReductionResult => {
+const makeArrayStages = (groups: BoothGroup[], width: number): ReductionResult => {
   const heights = initialHeights(groups, width * 2);
   const stages: DotStage[] = [stageFromHeights(0, 'partial products', heights, 0, 0)];
   let totalFA = 0;
@@ -197,12 +175,7 @@ const makeArrayStages = (
   return { stages, totalFA, totalHA };
 };
 
-const makeBoothGroups = (
-  a: bigint,
-  b: bigint,
-  width: number,
-  signed: boolean,
-): BoothGroup[] => {
+const makeBoothGroups = (a: bigint, b: bigint, width: number, signed: boolean): BoothGroup[] => {
   const groups: BoothGroup[] = [];
   const groupCount = Math.ceil(width / 2);
   const aValue = signed ? signedValue(a, width) : a;
@@ -242,11 +215,7 @@ const makeBoothGroups = (
   return groups;
 };
 
-const makeArrayGroups = (
-  a: bigint,
-  b: bigint,
-  width: number,
-): BoothGroup[] => {
+const makeArrayGroups = (a: bigint, b: bigint, width: number): BoothGroup[] => {
   const groups: BoothGroup[] = [];
   for (let index = 0; index < width; index += 1) {
     const factor = Number((b >> BigInt(index)) & 1n) as 0 | 1;
@@ -270,9 +239,7 @@ const makeMetrics = (
   totalHA: number,
 ): PpaMetrics => {
   const logicLevels =
-    arch === 'array'
-      ? width + 1
-      : Math.max(2, stages.length + Math.ceil(Math.log2(width)));
+    arch === 'array' ? width + 1 : Math.max(2, stages.length + Math.ceil(Math.log2(width)));
   const cellCount = width * width + totalFA + totalHA;
   const maxFanout = arch === 'array' ? 3 : 4;
   const totalWireLength = stages.reduce(
@@ -281,9 +248,7 @@ const makeMetrics = (
   );
   const estDelayPs = logicLevels * 24 + maxFanout * 3;
   const estAreaNand2 = cellCount * 5.2 + width * 8;
-  const estEnergyPj =
-    (cellCount * 0.055 + totalWireLength * 0.003) *
-    (1 + logicLevels * 0.06);
+  const estEnergyPj = (cellCount * 0.055 + totalWireLength * 0.003) * (1 + logicLevels * 0.06);
 
   return {
     label: `${arch}-${width}`,
@@ -313,9 +278,7 @@ export const buildMultiplier = (
   const productHex = hexWidth(product, width * 2);
 
   const boothGroups =
-    arch === 'array'
-      ? makeArrayGroups(a, b, width)
-      : makeBoothGroups(a, b, width, signed);
+    arch === 'array' ? makeArrayGroups(a, b, width) : makeBoothGroups(a, b, width, signed);
   const initial = initialHeights(boothGroups, width * 2);
   let reduction: ReductionResult;
 
@@ -324,15 +287,8 @@ export const buildMultiplier = (
   } else if (arch === 'booth4-wallace') {
     reduction = wallaceReduction(initial);
   } else {
-    const maximum = initial.reduce(
-      (result, height) => Math.max(result, height),
-      0,
-    );
-    reduction = reduceToTarget(
-      initial,
-      daddaTargets(maximum),
-      'Dadda',
-    );
+    const maximum = initial.reduce((result, height) => Math.max(result, height), 0);
+    reduction = reduceToTarget(initial, daddaTargets(maximum), 'Dadda');
   }
 
   const expected = hexWidth(product, width * 2);
@@ -340,13 +296,7 @@ export const buildMultiplier = (
     throw new Error('Multiplier bit-exact verification failed');
   }
 
-  const metrics = makeMetrics(
-    arch,
-    width,
-    reduction.stages,
-    reduction.totalFA,
-    reduction.totalHA,
-  );
+  const metrics = makeMetrics(arch, width, reduction.stages, reduction.totalFA, reduction.totalHA);
 
   return {
     arch,
@@ -363,16 +313,7 @@ export const buildMultiplier = (
   };
 };
 
-export const compareAllMultipliers = (
-  width: SupportedWidth,
-  signed = false,
-): PpaMetrics[] => {
-  const architectures: MultiplierArch[] = [
-    'array',
-    'booth4-wallace',
-    'booth4-dadda',
-  ];
-  return architectures.map(
-    (arch) => buildMultiplier(arch, width, '0', '0', signed).metrics,
-  );
+export const compareAllMultipliers = (width: SupportedWidth, signed = false): PpaMetrics[] => {
+  const architectures: MultiplierArch[] = ['array', 'booth4-wallace', 'booth4-dadda'];
+  return architectures.map((arch) => buildMultiplier(arch, width, '0', '0', signed).metrics);
 };

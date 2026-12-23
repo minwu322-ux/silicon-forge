@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --sf-bg: #f4f6f9;
@@ -22,12 +22,21 @@
   --sf-grid-dot: rgba(148, 163, 184, 0.18);
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
   background-color: var(--sf-bg);
   color: var(--sf-text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Microsoft YaHei',
+    sans-serif;
 }
 
 .sf-grid-bg {
@@ -36,7 +45,7 @@ html, body, #root {
 }
 
 .sf-mono {
-  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 

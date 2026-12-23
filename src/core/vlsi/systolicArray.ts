@@ -184,9 +184,11 @@ export function simulateSystolicCycle(
     bottomOut,
     outputMatrix,
     goldenMatrix,
-    verified: completed && outputMatrix.every((row, rowIndex) =>
-      row.every((value, colIndex) => value === (goldenMatrix[rowIndex]?.[colIndex] ?? 0)),
-    ),
+    verified:
+      completed &&
+      outputMatrix.every((row, rowIndex) =>
+        row.every((value, colIndex) => value === (goldenMatrix[rowIndex]?.[colIndex] ?? 0)),
+      ),
     utilizationPct: (activeCount / (size * size)) * 100,
     macOpsTotal: completed ? size * size * size : macOpsTotal,
   };

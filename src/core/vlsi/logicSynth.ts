@@ -80,9 +80,8 @@ export function minimizeKMap4(
 
   const ones = truthTable.flatMap((value, index) => (value === 1 ? [index] : []));
   const allowed = truthTable.flatMap((value, index) => (value === 0 ? [] : [index]));
-  const canonicalSop = ones.length === 0
-    ? '0'
-    : ones.map((minterm) => canonicalTerm(minterm, variables)).join(' + ');
+  const canonicalSop =
+    ones.length === 0 ? '0' : ones.map((minterm) => canonicalTerm(minterm, variables)).join(' + ');
   const canonicalLiterals = ones.length * 4;
 
   let current = allowed.map((minterm): Cube => ({
@@ -138,7 +137,9 @@ export function minimizeKMap4(
 
   const essentialIndices = primes.flatMap((prime, index) => (prime.essential ? [index] : []));
   const coveredByEssentials = new Set<number>();
-  essentialIndices.forEach((index) => primes[index].minterms.forEach((minterm) => coveredByEssentials.add(minterm)));
+  essentialIndices.forEach((index) =>
+    primes[index].minterms.forEach((minterm) => coveredByEssentials.add(minterm)),
+  );
   const remaining = ones.filter((minterm) => !coveredByEssentials.has(minterm));
   const candidates = primes
     .map((prime, index) => ({ index, prime }))
@@ -150,9 +151,9 @@ export function minimizeKMap4(
   const search = (uncovered: number[], chosen: number[], literalCost: number): void => {
     if (uncovered.length === 0) {
       if (
-        bestIndices === null
-        || chosen.length < bestIndices.length
-        || (chosen.length === bestIndices.length && literalCost < bestLiteralCost)
+        bestIndices === null ||
+        chosen.length < bestIndices.length ||
+        (chosen.length === bestIndices.length && literalCost < bestLiteralCost)
       ) {
         bestIndices = [...chosen];
         bestLiteralCost = literalCost;
@@ -198,7 +199,10 @@ export function minimizeKMap4(
     : selectedImplicants.reduce((total, prime) => total + literalCount(prime.bits), 0);
   const estimateNand2 = (terms: KMapImplicant[]): number => {
     if (terms.length === 0 || noZeros) return 0;
-    const productGates = terms.reduce((total, prime) => total + Math.max(0, literalCount(prime.bits) - 1), 0);
+    const productGates = terms.reduce(
+      (total, prime) => total + Math.max(0, literalCount(prime.bits) - 1),
+      0,
+    );
     return productGates + Math.max(0, terms.length - 1);
   };
   const canonicalNand2 = estimateNand2(
@@ -222,8 +226,12 @@ export function minimizeKMap4(
     minimizedLiterals,
     canonicalNand2,
     minimizedNand2,
-    savingsPct: canonicalLiterals === 0
-      ? 0
-      : Math.max(0, Math.min(100, ((canonicalLiterals - minimizedLiterals) / canonicalLiterals) * 100)),
+    savingsPct:
+      canonicalLiterals === 0
+        ? 0
+        : Math.max(
+            0,
+            Math.min(100, ((canonicalLiterals - minimizedLiterals) / canonicalLiterals) * 100),
+          ),
   };
 }

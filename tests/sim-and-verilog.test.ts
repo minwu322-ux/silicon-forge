@@ -102,11 +102,15 @@ describe('simulation and Verilog', () => {
         }
 
         let state = createInitialSimState(preset);
-        expect(state.warnings.some((warning) => warning.includes('Combinational loop'))).toBe(false);
+        expect(state.warnings.some((warning) => warning.includes('Combinational loop'))).toBe(
+          false,
+        );
 
         for (let cycle = 0; cycle < 6; cycle += 1) {
           state = stepClock(preset, state);
-          expect(state.warnings.some((warning) => warning.includes('Combinational loop'))).toBe(false);
+          expect(state.warnings.some((warning) => warning.includes('Combinational loop'))).toBe(
+            false,
+          );
         }
 
         expect(state.timing.criticalPathNodeIds.length).toBeGreaterThan(0);
@@ -250,7 +254,13 @@ describe('simulation and Verilog', () => {
     });
 
     it('generates valid prefix-adder, multiplier, and systolic bundles', () => {
-      for (const arch of ['ripple', 'kogge-stone', 'brent-kung', 'sklansky', 'han-carlson'] as const) {
+      for (const arch of [
+        'ripple',
+        'kogge-stone',
+        'brent-kung',
+        'sklansky',
+        'han-carlson',
+      ] as const) {
         expectValidBundle(generatePrefixAdderVerilog(arch, 8));
       }
 

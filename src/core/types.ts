@@ -1,12 +1,37 @@
-export type WorkspaceMode = 'schematic' | 'prefix-adder' | 'multiplier' | 'systolic' | 'riscv' | 'cache' | 'logic-fp' | 'verilog' | 'noc' | 'tomasulo' | 'dsp';
+export type WorkspaceMode =
+  | 'schematic'
+  | 'prefix-adder'
+  | 'multiplier'
+  | 'systolic'
+  | 'riscv'
+  | 'cache'
+  | 'logic-fp'
+  | 'verilog'
+  | 'noc'
+  | 'tomasulo'
+  | 'dsp';
 export type Locale = 'zh' | 'en';
 export type Radix = 'hex' | 'dec' | 'signed' | 'bin';
 
 export type GateKind =
-  | 'INPUT' | 'OUTPUT' | 'CONST'
-  | 'AND' | 'OR' | 'XOR' | 'NAND' | 'NOR' | 'NOT'
-  | 'MUX2' | 'ADD' | 'SUB' | 'MUL' | 'ALU'
-  | 'REG' | 'RAM' | 'SPLITTER' | 'PROBE';
+  | 'INPUT'
+  | 'OUTPUT'
+  | 'CONST'
+  | 'AND'
+  | 'OR'
+  | 'XOR'
+  | 'NAND'
+  | 'NOR'
+  | 'NOT'
+  | 'MUX2'
+  | 'ADD'
+  | 'SUB'
+  | 'MUL'
+  | 'ALU'
+  | 'REG'
+  | 'RAM'
+  | 'SPLITTER'
+  | 'PROBE';
 
 export interface PortDef {
   id: string;
@@ -188,8 +213,22 @@ export interface VerilogBundle {
 }
 
 export type RiscvOpcode =
-  | 'ADD' | 'SUB' | 'ADDI' | 'AND' | 'OR' | 'XOR' | 'SLT' | 'SLL' | 'SRL'
-  | 'MUL' | 'LW' | 'SW' | 'BEQ' | 'BNE' | 'JAL' | 'NOP';
+  | 'ADD'
+  | 'SUB'
+  | 'ADDI'
+  | 'AND'
+  | 'OR'
+  | 'XOR'
+  | 'SLT'
+  | 'SLL'
+  | 'SRL'
+  | 'MUL'
+  | 'LW'
+  | 'SW'
+  | 'BEQ'
+  | 'BNE'
+  | 'JAL'
+  | 'NOP';
 
 export interface RiscvInstruction {
   pc: number;

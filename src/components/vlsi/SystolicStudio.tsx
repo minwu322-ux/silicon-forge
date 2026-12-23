@@ -77,7 +77,8 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
   const [selectedPe, setSelectedPe] = useState<SelectedPe | null>(null);
 
   const workload = useMemo(
-    () => SYSTOLIC_WORKLOADS.find((item) => item.id === config.workloadId) ?? SYSTOLIC_WORKLOADS[0]!,
+    () =>
+      SYSTOLIC_WORKLOADS.find((item) => item.id === config.workloadId) ?? SYSTOLIC_WORKLOADS[0]!,
     [config.workloadId],
   );
   const totalCycles = getSystolicTotalCycles(workload.size);
@@ -114,9 +115,8 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
     });
   };
 
-  const selectedState = selectedPe === null
-    ? null
-    : snapshot.pes[selectedPe.row]?.[selectedPe.col] ?? null;
+  const selectedState =
+    selectedPe === null ? null : (snapshot.pes[selectedPe.row]?.[selectedPe.col] ?? null);
 
   const cell = 104;
   const gap = 8;
@@ -163,12 +163,18 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
   );
 
   return (
-    <section className={`flex h-full min-h-0 flex-col gap-4 overflow-auto bg-[var(--sf-bg)] p-4 text-[var(--sf-text)] ${className}`}>
+    <section
+      className={`flex h-full min-h-0 flex-col gap-4 overflow-auto bg-[var(--sf-bg)] p-4 text-[var(--sf-text)] ${className}`}
+    >
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold">{text ? '脉动阵列工作室' : 'Systolic Array Studio'}</h1>
+          <h1 className="text-lg font-semibold">
+            {text ? '脉动阵列工作室' : 'Systolic Array Studio'}
+          </h1>
           <p className="mt-1 text-xs text-[var(--sf-muted)]">
-            {text ? '周期级数据流与矩阵乘法可视化' : 'Cycle-level dataflow and matrix multiplication visualization'}
+            {text
+              ? '周期级数据流与矩阵乘法可视化'
+              : 'Cycle-level dataflow and matrix multiplication visualization'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -180,10 +186,16 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
               className="appearance-none rounded-lg border border-[var(--sf-border)] bg-[var(--sf-surface)] py-2 pl-3 pr-9 text-sm text-[var(--sf-text)] outline-none focus:border-[var(--sf-accent)]"
             >
               {SYSTOLIC_WORKLOADS.map((item) => (
-                <option key={item.id} value={item.id}>{getWorkloadLabel(item, locale)}</option>
+                <option key={item.id} value={item.id}>
+                  {getWorkloadLabel(item, locale)}
+                </option>
               ))}
             </select>
-            <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sf-muted)]" aria-hidden="true" />
+            <ChevronDown
+              size={14}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sf-muted)]"
+              aria-hidden="true"
+            />
           </label>
           <button
             type="button"
@@ -203,7 +215,7 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
           className="inline-flex items-center gap-2 rounded-lg bg-[var(--sf-accent)] px-3 py-2 text-sm font-medium text-white"
         >
           {running ? <Pause size={15} /> : <Play size={15} />}
-          {running ? (text ? '暂停' : 'Pause') : (text ? '运行' : 'Play')}
+          {running ? (text ? '暂停' : 'Pause') : text ? '运行' : 'Play'}
         </button>
         <button
           type="button"
@@ -212,14 +224,16 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
           }}
           className="inline-flex items-center gap-2 rounded-lg border border-[var(--sf-border)] bg-[var(--sf-surface-2)] px-3 py-2 text-sm text-[var(--sf-text)]"
         >
-          <StepForward size={15} />{text ? '单步' : 'Step'}
+          <StepForward size={15} />
+          {text ? '单步' : 'Step'}
         </button>
         <button
           type="button"
           onClick={() => setSystolicConfig({ cycle: 0, running: false })}
           className="inline-flex items-center gap-2 rounded-lg border border-[var(--sf-border)] bg-[var(--sf-surface-2)] px-3 py-2 text-sm text-[var(--sf-text)]"
         >
-          <RotateCcw size={15} />{text ? '复位' : 'Reset'}
+          <RotateCcw size={15} />
+          {text ? '复位' : 'Reset'}
         </button>
         <label className="ml-auto flex min-w-48 flex-1 items-center gap-3">
           <span className="shrink-0 text-xs text-[var(--sf-muted)]">{text ? '周期' : 'Cycle'}</span>
@@ -249,15 +263,32 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
             aria-label={text ? '脉动阵列数据流图' : 'Systolic array dataflow diagram'}
           >
             <defs>
-              <marker id="sf-arrow-right" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <marker
+                id="sf-arrow-right"
+                markerWidth="7"
+                markerHeight="7"
+                refX="6"
+                refY="3.5"
+                orient="auto"
+              >
                 <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--sf-muted)" />
               </marker>
-              <marker id="sf-arrow-down" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <marker
+                id="sf-arrow-down"
+                markerWidth="7"
+                markerHeight="7"
+                refX="6"
+                refY="3.5"
+                orient="auto"
+              >
                 <path d="M0 0 L7 3.5 L0 7 Z" fill="var(--sf-muted)" />
               </marker>
               <filter id="sf-glow" x="-60%" y="-60%" width="220%" height="220%">
                 <feGaussianBlur stdDeviation="4" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
               </filter>
             </defs>
 
@@ -267,8 +298,24 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
               const active = value !== 0;
               return (
                 <g key={`left-${row}`}>
-                  <line x1="92" y1={y} x2={originX - 10} y2={y} stroke="var(--sf-muted)" strokeWidth="1.5" markerEnd="url(#sf-arrow-right)" />
-                  <rect x="12" y={y - 14} width="74" height="28" rx="14" fill="var(--sf-surface-2)" stroke={active ? 'var(--sf-accent)' : 'var(--sf-border)'} />
+                  <line
+                    x1="92"
+                    y1={y}
+                    x2={originX - 10}
+                    y2={y}
+                    stroke="var(--sf-muted)"
+                    strokeWidth="1.5"
+                    markerEnd="url(#sf-arrow-right)"
+                  />
+                  <rect
+                    x="12"
+                    y={y - 14}
+                    width="74"
+                    height="28"
+                    rx="14"
+                    fill="var(--sf-surface-2)"
+                    stroke={active ? 'var(--sf-accent)' : 'var(--sf-border)'}
+                  />
                   <text x="49" y={y + 4} textAnchor="middle" fontSize="10" fill="var(--sf-muted)">
                     A{row} · {value}
                   </text>
@@ -282,8 +329,24 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
               const active = value !== 0;
               return (
                 <g key={`top-${col}`}>
-                  <line x1={x} y1="55" x2={x} y2={originY - 10} stroke="var(--sf-muted)" strokeWidth="1.5" markerEnd="url(#sf-arrow-down)" />
-                  <rect x={x - 35} y="12" width="70" height="28" rx="14" fill="var(--sf-surface-2)" stroke={active ? 'var(--sf-accent)' : 'var(--sf-border)'} />
+                  <line
+                    x1={x}
+                    y1="55"
+                    x2={x}
+                    y2={originY - 10}
+                    stroke="var(--sf-muted)"
+                    strokeWidth="1.5"
+                    markerEnd="url(#sf-arrow-down)"
+                  />
+                  <rect
+                    x={x - 35}
+                    y="12"
+                    width="70"
+                    height="28"
+                    rx="14"
+                    fill="var(--sf-surface-2)"
+                    stroke={active ? 'var(--sf-accent)' : 'var(--sf-border)'}
+                  />
                   <text x={x} y="30" textAnchor="middle" fontSize="10" fill="var(--sf-muted)">
                     B{col} · {value}
                   </text>
@@ -318,11 +381,23 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
                       height={cell}
                       rx="12"
                       fill={pe.active ? 'var(--sf-surface-2)' : 'var(--sf-surface)'}
-                      stroke={selected ? 'var(--sf-accent)' : pe.active ? 'var(--sf-accent)' : 'var(--sf-border)'}
+                      stroke={
+                        selected
+                          ? 'var(--sf-accent)'
+                          : pe.active
+                            ? 'var(--sf-accent)'
+                            : 'var(--sf-border)'
+                      }
                       strokeWidth={selected ? 2.5 : 1.5}
                       filter={pe.active ? 'url(#sf-glow)' : undefined}
                     />
-                    <text x={x + 12} y={y + 19} fontSize="10" fontWeight="600" fill="var(--sf-muted)">
+                    <text
+                      x={x + 12}
+                      y={y + 19}
+                      fontSize="10"
+                      fontWeight="600"
+                      fill="var(--sf-muted)"
+                    >
                       PE {rowIndex},{colIndex}
                     </text>
                     <text x={x + 12} y={y + 39} fontSize="10" fill="var(--sf-text)">
@@ -331,7 +406,12 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
                     <text x={x + 12} y={y + 56} fontSize="10" fill="var(--sf-text)">
                       B {pe.bIn} · Acc {pe.acc}
                     </text>
-                    <circle cx={x + cell - 13} cy={y + 14} r="4" fill={pe.active ? 'var(--sf-accent)' : 'var(--sf-border)'} />
+                    <circle
+                      cx={x + cell - 13}
+                      cy={y + 14}
+                      r="4"
+                      fill={pe.active ? 'var(--sf-accent)' : 'var(--sf-border)'}
+                    />
                   </g>
                 );
               }),
@@ -341,9 +421,31 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
               const y = originY + row * (cell + gap) + cell / 2;
               return (
                 <g key={`right-${row}`}>
-                  <line x1={originX + gridSize + 8} y1={y} x2={originX + gridSize + 44} y2={y} stroke="var(--sf-muted)" strokeWidth="1.5" markerEnd="url(#sf-arrow-right)" />
-                  <rect x={originX + gridSize + 52} y={y - 13} width="74" height="26" rx="13" fill="var(--sf-surface-2)" stroke="var(--sf-border)" />
-                  <text x={originX + gridSize + 89} y={y + 4} textAnchor="middle" fontSize="10" fill="var(--sf-muted)">
+                  <line
+                    x1={originX + gridSize + 8}
+                    y1={y}
+                    x2={originX + gridSize + 44}
+                    y2={y}
+                    stroke="var(--sf-muted)"
+                    strokeWidth="1.5"
+                    markerEnd="url(#sf-arrow-right)"
+                  />
+                  <rect
+                    x={originX + gridSize + 52}
+                    y={y - 13}
+                    width="74"
+                    height="26"
+                    rx="13"
+                    fill="var(--sf-surface-2)"
+                    stroke="var(--sf-border)"
+                  />
+                  <text
+                    x={originX + gridSize + 89}
+                    y={y + 4}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fill="var(--sf-muted)"
+                  >
                     {snapshot.rightOut[row] ?? 0}
                   </text>
                 </g>
@@ -354,9 +456,31 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
               const x = originX + col * (cell + gap) + cell / 2;
               return (
                 <g key={`bottom-${col}`}>
-                  <line x1={x} y1={originY + gridSize + 8} x2={x} y2={originY + gridSize + 38} stroke="var(--sf-muted)" strokeWidth="1.5" markerEnd="url(#sf-arrow-down)" />
-                  <rect x={x - 30} y={originY + gridSize + 46} width="60" height="26" rx="13" fill="var(--sf-surface-2)" stroke="var(--sf-border)" />
-                  <text x={x} y={originY + gridSize + 63} textAnchor="middle" fontSize="10" fill="var(--sf-muted)">
+                  <line
+                    x1={x}
+                    y1={originY + gridSize + 8}
+                    x2={x}
+                    y2={originY + gridSize + 38}
+                    stroke="var(--sf-muted)"
+                    strokeWidth="1.5"
+                    markerEnd="url(#sf-arrow-down)"
+                  />
+                  <rect
+                    x={x - 30}
+                    y={originY + gridSize + 46}
+                    width="60"
+                    height="26"
+                    rx="13"
+                    fill="var(--sf-surface-2)"
+                    stroke="var(--sf-border)"
+                  />
+                  <text
+                    x={x}
+                    y={originY + gridSize + 63}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fill="var(--sf-muted)"
+                  >
                     {snapshot.bottomOut[col] ?? 0}
                   </text>
                 </g>
@@ -370,55 +494,106 @@ export default function SystolicStudio({ className = '' }: SystolicStudioProps) 
 
         <aside className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-2 gap-2">
-            {metricCard(text ? '周期' : 'Cycle', `${cycle} / ${totalCycles}`, Activity, 'text-sky-400')}
-            {metricCard(text ? '利用率' : 'Utilization', `${snapshot.utilizationPct.toFixed(1)}%`, Cpu, 'text-violet-400')}
-            {metricCard(text ? 'MAC 总数' : 'Total MACs', formatNumber(snapshot.macOpsTotal), CircleDot, 'text-amber-400')}
+            {metricCard(
+              text ? '周期' : 'Cycle',
+              `${cycle} / ${totalCycles}`,
+              Activity,
+              'text-sky-400',
+            )}
+            {metricCard(
+              text ? '利用率' : 'Utilization',
+              `${snapshot.utilizationPct.toFixed(1)}%`,
+              Cpu,
+              'text-violet-400',
+            )}
+            {metricCard(
+              text ? 'MAC 总数' : 'Total MACs',
+              formatNumber(snapshot.macOpsTotal),
+              CircleDot,
+              'text-amber-400',
+            )}
             <div className="min-w-0 rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface)] p-3">
               <div className="flex items-center gap-2 text-xs text-[var(--sf-muted)]">
-                {snapshot.verified ? <Check size={14} className="text-emerald-400" /> : <X size={14} className="text-amber-400" />}
+                {snapshot.verified ? (
+                  <Check size={14} className="text-emerald-400" />
+                ) : (
+                  <X size={14} className="text-amber-400" />
+                )}
                 <span>{text ? '黄金结果验证' : 'Golden verification'}</span>
               </div>
-              <div className={`mt-2 text-sm font-semibold ${snapshot.verified ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {snapshot.verified ? 'PASS' : (text ? '计算中' : 'Computing')}
+              <div
+                className={`mt-2 text-sm font-semibold ${snapshot.verified ? 'text-emerald-400' : 'text-amber-400'}`}
+              >
+                {snapshot.verified ? 'PASS' : text ? '计算中' : 'Computing'}
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface)] p-3">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">{text ? '输出矩阵对比' : 'Output Matrix Comparison'}</h2>
-              {snapshot.verified && <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-400">PASS</span>}
+              <h2 className="text-sm font-semibold">
+                {text ? '输出矩阵对比' : 'Output Matrix Comparison'}
+              </h2>
+              {snapshot.verified && (
+                <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-400">
+                  PASS
+                </span>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {renderMatrix(text ? '输出' : 'Output', snapshot.outputMatrix, snapshot.goldenMatrix, false)}
-              {renderMatrix(text ? '黄金值' : 'Golden', snapshot.goldenMatrix, snapshot.goldenMatrix, true)}
+              {renderMatrix(
+                text ? '输出' : 'Output',
+                snapshot.outputMatrix,
+                snapshot.goldenMatrix,
+                false,
+              )}
+              {renderMatrix(
+                text ? '黄金值' : 'Golden',
+                snapshot.goldenMatrix,
+                snapshot.goldenMatrix,
+                true,
+              )}
             </div>
           </div>
 
           <div className="rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface)] p-3">
-            <h2 className="mb-3 text-sm font-semibold">{text ? '处理单元详情' : 'Selected PE Details'}</h2>
+            <h2 className="mb-3 text-sm font-semibold">
+              {text ? '处理单元详情' : 'Selected PE Details'}
+            </h2>
             {selectedState && selectedPe ? (
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                 <span className="text-[var(--sf-muted)]">{text ? '位置' : 'Position'}</span>
-                <span className="text-right font-mono">[{selectedPe.row}, {selectedPe.col}]</span>
-                <span className="text-[var(--sf-muted)]">Weight</span><span className="text-right font-mono">{selectedState.weight}</span>
-                <span className="text-[var(--sf-muted)]">A in</span><span className="text-right font-mono">{selectedState.aIn}</span>
-                <span className="text-[var(--sf-muted)]">B in</span><span className="text-right font-mono">{selectedState.bIn}</span>
-                <span className="text-[var(--sf-muted)]">Accumulator</span><span className="text-right font-mono">{selectedState.acc}</span>
+                <span className="text-right font-mono">
+                  [{selectedPe.row}, {selectedPe.col}]
+                </span>
+                <span className="text-[var(--sf-muted)]">Weight</span>
+                <span className="text-right font-mono">{selectedState.weight}</span>
+                <span className="text-[var(--sf-muted)]">A in</span>
+                <span className="text-right font-mono">{selectedState.aIn}</span>
+                <span className="text-[var(--sf-muted)]">B in</span>
+                <span className="text-right font-mono">{selectedState.bIn}</span>
+                <span className="text-[var(--sf-muted)]">Accumulator</span>
+                <span className="text-right font-mono">{selectedState.acc}</span>
                 <span className="text-[var(--sf-muted)]">{text ? '状态' : 'State'}</span>
-                <span className={`text-right font-medium ${selectedState.active ? 'text-[var(--sf-accent)]' : 'text-[var(--sf-muted)]'}`}>
-                  {selectedState.active ? (text ? '活动' : 'Active') : (text ? '空闲' : 'Idle')}
+                <span
+                  className={`text-right font-medium ${selectedState.active ? 'text-[var(--sf-accent)]' : 'text-[var(--sf-muted)]'}`}
+                >
+                  {selectedState.active ? (text ? '活动' : 'Active') : text ? '空闲' : 'Idle'}
                 </span>
               </div>
             ) : (
               <p className="text-xs text-[var(--sf-muted)]">
-                {text ? '点击阵列中的 PE 查看详细状态。' : 'Click a PE tile in the array to inspect its state.'}
+                {text
+                  ? '点击阵列中的 PE 查看详细状态。'
+                  : 'Click a PE tile in the array to inspect its state.'}
               </p>
             )}
           </div>
           <div className="flex items-center gap-2 px-1 text-[10px] text-[var(--sf-muted)]">
-            <ArrowRight size={12} /><span>{text ? 'A 数据向右传播' : 'A data flows right'}</span>
-            <ArrowDown size={12} /><span>{text ? 'B 数据向下传播' : 'B data flows down'}</span>
+            <ArrowRight size={12} />
+            <span>{text ? 'A 数据向右传播' : 'A data flows right'}</span>
+            <ArrowDown size={12} />
+            <span>{text ? 'B 数据向下传播' : 'B data flows down'}</span>
           </div>
         </aside>
       </div>

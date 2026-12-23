@@ -46,14 +46,26 @@ function wire(
   return { id, fromNode, fromPort, toNode, toPort, width };
 }
 
-const input = (id: string, label: string, x: number, y: number, width: number, value = '0'): CircuitNode =>
-  makeNode(id, 'INPUT', label, x, y, width, [], [['out', 'out', width]], value);
+const input = (
+  id: string,
+  label: string,
+  x: number,
+  y: number,
+  width: number,
+  value = '0',
+): CircuitNode => makeNode(id, 'INPUT', label, x, y, width, [], [['out', 'out', width]], value);
 
 const output = (id: string, label: string, x: number, y: number, width: number): CircuitNode =>
   makeNode(id, 'OUTPUT', label, x, y, width, [['in', 'in', width]], []);
 
-const constant = (id: string, label: string, x: number, y: number, width: number, value: string): CircuitNode =>
-  makeNode(id, 'CONST', label, x, y, width, [], [['out', 'out', width]], value);
+const constant = (
+  id: string,
+  label: string,
+  x: number,
+  y: number,
+  width: number,
+  value: string,
+): CircuitNode => makeNode(id, 'CONST', label, x, y, width, [], [['out', 'out', width]], value);
 
 const binary = (
   id: string,
@@ -71,7 +83,10 @@ const binary = (
     x,
     y,
     width,
-    [['a', 'a', width], ['b', 'b', width]],
+    [
+      ['a', 'a', width],
+      ['b', 'b', width],
+    ],
     [['out', 'out', width]],
     undefined,
     op,
@@ -85,7 +100,11 @@ const mux = (id: string, label: string, x: number, y: number, width: number): Ci
     x,
     y,
     width,
-    [['in0', 'in0', width], ['in1', 'in1', width], ['sel', 'sel', 1]],
+    [
+      ['in0', 'in0', width],
+      ['in1', 'in1', width],
+      ['sel', 'sel', 1],
+    ],
     [['out', 'out', width]],
   );
 
@@ -101,7 +120,16 @@ function netlist(
   nodes: CircuitNode[],
   wires: CircuitWire[],
 ): CircuitNetlist {
-  return { id, name, nameZh, description, descriptionZh, nodes, wires, watchedWires: wires.map((item) => item.id) };
+  return {
+    id,
+    name,
+    nameZh,
+    description,
+    descriptionZh,
+    nodes,
+    wires,
+    watchedWires: wires.map((item) => item.id),
+  };
 }
 
 const aluNodes = [
@@ -169,64 +197,104 @@ const csaNodes = [
 ];
 
 export const SCHEMATIC_PRESETS: CircuitNetlist[] = [
-  netlist('alu4', '4-bit ALU Datapath', '4 位 ALU 数据通路', 'Selectable operands feed a registered ALU result.', '可选操作数进入带寄存器的 ALU 结果通路。', aluNodes, [
-    wire('alu-a', 'a', 'out', 'select', 'in0', 4),
-    wire('alu-b', 'b', 'out', 'select', 'in1', 4),
-    wire('alu-sel', 'sel', 'out', 'select', 'sel', 1),
-    wire('alu-op', 'select', 'out', 'alu', 'a', 4),
-    wire('alu-bypass', 'b', 'out', 'alu', 'b', 4),
-    wire('alu-reg', 'alu', 'out', 'result', 'd', 4),
-    wire('alu-out', 'result', 'out', 'y', 'in', 4),
-  ]),
-  netlist('mac-pipe', 'Pipelined MAC Datapath', '流水线 MAC 数据通路', 'Registered operands feed a multiplier and accumulator feedback mux.', '寄存器操作数进入乘法器和累加反馈多路选择器。', macNodes, [
-    wire('mac-x', 'x', 'out', 'xreg', 'd', 8),
-    wire('mac-w', 'w', 'out', 'wreg', 'd', 8),
-    wire('mac-mul-a', 'xreg', 'out', 'mul', 'a', 8),
-    wire('mac-mul-b', 'wreg', 'out', 'mul', 'b', 8),
-    wire('mac-product', 'mul', 'out', 'feedback', 'in0', 8),
-    wire('mac-acc-feedback', 'acc', 'out', 'feedback', 'in1', 8),
-    wire('mac-select', 'sel', 'out', 'feedback', 'sel', 1),
-    wire('mac-acc-d', 'feedback', 'out', 'acc', 'd', 8),
-    wire('mac-out', 'acc', 'out', 'out', 'in', 8),
-  ]),
-  netlist('fir4', '4-Tap Pipelined FIR Filter', '4 抽头流水线 FIR 滤波器', 'Four delayed samples are multiplied by coefficients and reduced by an add tree.', '四个延迟样本乘以系数后通过加法树求和。', firNodes, [
-    wire('fir-in', 'x', 'out', 'd0', 'd', 8),
-    wire('fir-d0', 'd0', 'out', 'd1', 'd', 8),
-    wire('fir-d1', 'd1', 'out', 'd2', 'd', 8),
-    wire('fir-d2', 'd2', 'out', 'd3', 'd', 8),
-    wire('fir-x0', 'x', 'out', 'm0', 'a', 8),
-    wire('fir-x1', 'd0', 'out', 'm1', 'a', 8),
-    wire('fir-x2', 'd1', 'out', 'm2', 'a', 8),
-    wire('fir-x3', 'd2', 'out', 'm3', 'a', 8),
-    wire('fir-c0', 'c0', 'out', 'm0', 'b', 8),
-    wire('fir-c1', 'c1', 'out', 'm1', 'b', 8),
-    wire('fir-c2', 'c2', 'out', 'm2', 'b', 8),
-    wire('fir-c3', 'c3', 'out', 'm3', 'b', 8),
-    wire('fir-s0a', 'm0', 'out', 's0', 'a', 8),
-    wire('fir-s0b', 'm1', 'out', 's0', 'b', 8),
-    wire('fir-s1a', 'm2', 'out', 's1', 'a', 8),
-    wire('fir-s1b', 'm3', 'out', 's1', 'b', 8),
-    wire('fir-s2a', 's0', 'out', 's2', 'a', 8),
-    wire('fir-s2b', 's1', 'out', 's2', 'b', 8),
-    wire('fir-out', 's2', 'out', 'y', 'in', 8),
-  ]),
-  netlist('counter8', '8-bit Counter & Reset FSM', '8 位计数器与复位状态机', 'A registered counter increments or synchronously resets to zero.', '带寄存器的计数器可递增或同步清零。', counterNodes, [
-    wire('counter-q', 'count', 'out', 'increment', 'a', 8),
-    wire('counter-one', 'one', 'out', 'increment', 'b', 8),
-    wire('counter-inc', 'increment', 'out', 'resetmux', 'in0', 8),
-    wire('counter-zero', 'zero', 'out', 'resetmux', 'in1', 8),
-    wire('counter-reset', 'reset', 'out', 'resetmux', 'sel', 1),
-    wire('counter-d', 'resetmux', 'out', 'count', 'd', 8),
-    wire('counter-out', 'count', 'out', 'countout', 'in', 8),
-  ]),
-  netlist('csa8', '8-bit Carry-Select Adder Block', '8 位进位选择加法器模块', 'Parallel candidate sums are selected by the carry-in.', '并行计算的候选和由输入进位选择。', csaNodes, [
-    wire('csa-a0', 'a', 'out', 'add0', 'a', 8),
-    wire('csa-b0', 'b', 'out', 'add0', 'b', 8),
-    wire('csa-a1', 'a', 'out', 'add1', 'a', 8),
-    wire('csa-b1', 'b', 'out', 'add1', 'b', 8),
-    wire('csa-sum0', 'add0', 'out', 'select', 'in0', 8),
-    wire('csa-sum1', 'add1', 'out', 'select', 'in1', 8),
-    wire('csa-cin', 'cin', 'out', 'select', 'sel', 1),
-    wire('csa-out', 'select', 'out', 'sum', 'in', 8),
-  ]),
+  netlist(
+    'alu4',
+    '4-bit ALU Datapath',
+    '4 位 ALU 数据通路',
+    'Selectable operands feed a registered ALU result.',
+    '可选操作数进入带寄存器的 ALU 结果通路。',
+    aluNodes,
+    [
+      wire('alu-a', 'a', 'out', 'select', 'in0', 4),
+      wire('alu-b', 'b', 'out', 'select', 'in1', 4),
+      wire('alu-sel', 'sel', 'out', 'select', 'sel', 1),
+      wire('alu-op', 'select', 'out', 'alu', 'a', 4),
+      wire('alu-bypass', 'b', 'out', 'alu', 'b', 4),
+      wire('alu-reg', 'alu', 'out', 'result', 'd', 4),
+      wire('alu-out', 'result', 'out', 'y', 'in', 4),
+    ],
+  ),
+  netlist(
+    'mac-pipe',
+    'Pipelined MAC Datapath',
+    '流水线 MAC 数据通路',
+    'Registered operands feed a multiplier and accumulator feedback mux.',
+    '寄存器操作数进入乘法器和累加反馈多路选择器。',
+    macNodes,
+    [
+      wire('mac-x', 'x', 'out', 'xreg', 'd', 8),
+      wire('mac-w', 'w', 'out', 'wreg', 'd', 8),
+      wire('mac-mul-a', 'xreg', 'out', 'mul', 'a', 8),
+      wire('mac-mul-b', 'wreg', 'out', 'mul', 'b', 8),
+      wire('mac-product', 'mul', 'out', 'feedback', 'in0', 8),
+      wire('mac-acc-feedback', 'acc', 'out', 'feedback', 'in1', 8),
+      wire('mac-select', 'sel', 'out', 'feedback', 'sel', 1),
+      wire('mac-acc-d', 'feedback', 'out', 'acc', 'd', 8),
+      wire('mac-out', 'acc', 'out', 'out', 'in', 8),
+    ],
+  ),
+  netlist(
+    'fir4',
+    '4-Tap Pipelined FIR Filter',
+    '4 抽头流水线 FIR 滤波器',
+    'Four delayed samples are multiplied by coefficients and reduced by an add tree.',
+    '四个延迟样本乘以系数后通过加法树求和。',
+    firNodes,
+    [
+      wire('fir-in', 'x', 'out', 'd0', 'd', 8),
+      wire('fir-d0', 'd0', 'out', 'd1', 'd', 8),
+      wire('fir-d1', 'd1', 'out', 'd2', 'd', 8),
+      wire('fir-d2', 'd2', 'out', 'd3', 'd', 8),
+      wire('fir-x0', 'x', 'out', 'm0', 'a', 8),
+      wire('fir-x1', 'd0', 'out', 'm1', 'a', 8),
+      wire('fir-x2', 'd1', 'out', 'm2', 'a', 8),
+      wire('fir-x3', 'd2', 'out', 'm3', 'a', 8),
+      wire('fir-c0', 'c0', 'out', 'm0', 'b', 8),
+      wire('fir-c1', 'c1', 'out', 'm1', 'b', 8),
+      wire('fir-c2', 'c2', 'out', 'm2', 'b', 8),
+      wire('fir-c3', 'c3', 'out', 'm3', 'b', 8),
+      wire('fir-s0a', 'm0', 'out', 's0', 'a', 8),
+      wire('fir-s0b', 'm1', 'out', 's0', 'b', 8),
+      wire('fir-s1a', 'm2', 'out', 's1', 'a', 8),
+      wire('fir-s1b', 'm3', 'out', 's1', 'b', 8),
+      wire('fir-s2a', 's0', 'out', 's2', 'a', 8),
+      wire('fir-s2b', 's1', 'out', 's2', 'b', 8),
+      wire('fir-out', 's2', 'out', 'y', 'in', 8),
+    ],
+  ),
+  netlist(
+    'counter8',
+    '8-bit Counter & Reset FSM',
+    '8 位计数器与复位状态机',
+    'A registered counter increments or synchronously resets to zero.',
+    '带寄存器的计数器可递增或同步清零。',
+    counterNodes,
+    [
+      wire('counter-q', 'count', 'out', 'increment', 'a', 8),
+      wire('counter-one', 'one', 'out', 'increment', 'b', 8),
+      wire('counter-inc', 'increment', 'out', 'resetmux', 'in0', 8),
+      wire('counter-zero', 'zero', 'out', 'resetmux', 'in1', 8),
+      wire('counter-reset', 'reset', 'out', 'resetmux', 'sel', 1),
+      wire('counter-d', 'resetmux', 'out', 'count', 'd', 8),
+      wire('counter-out', 'count', 'out', 'countout', 'in', 8),
+    ],
+  ),
+  netlist(
+    'csa8',
+    '8-bit Carry-Select Adder Block',
+    '8 位进位选择加法器模块',
+    'Parallel candidate sums are selected by the carry-in.',
+    '并行计算的候选和由输入进位选择。',
+    csaNodes,
+    [
+      wire('csa-a0', 'a', 'out', 'add0', 'a', 8),
+      wire('csa-b0', 'b', 'out', 'add0', 'b', 8),
+      wire('csa-a1', 'a', 'out', 'add1', 'a', 8),
+      wire('csa-b1', 'b', 'out', 'add1', 'b', 8),
+      wire('csa-sum0', 'add0', 'out', 'select', 'in0', 8),
+      wire('csa-sum1', 'add1', 'out', 'select', 'in1', 8),
+      wire('csa-cin', 'cin', 'out', 'select', 'sel', 1),
+      wire('csa-out', 'select', 'out', 'sum', 'in', 8),
+    ],
+  ),
 ];

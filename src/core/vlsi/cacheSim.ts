@@ -53,10 +53,7 @@ function createStrideThrashTrace(): CacheAccess[] {
   const baseB = 0x2000;
 
   for (let iteration = 0; iteration < 16; iteration++) {
-    accesses.push(
-      { address: baseA, op: 'R' },
-      { address: baseB, op: 'R' },
-    );
+    accesses.push({ address: baseA, op: 'R' }, { address: baseB, op: 'R' });
   }
 
   return accesses;
@@ -78,10 +75,7 @@ function createWorkingSetTrace(): CacheAccess[] {
     for (let record = 0; record < recordCount; record++) {
       const address = baseAddress + record * recordBytes;
 
-      accesses.push(
-        { address, op: 'R' },
-        { address: address + INT_BYTES, op: 'W' },
-      );
+      accesses.push({ address, op: 'R' }, { address: address + INT_BYTES, op: 'W' });
     }
   }
 
@@ -132,66 +126,41 @@ export const CACHE_TRACES: CacheTracePreset[] = [
 ];
 
 function validateConfig(config: CacheConfig): void {
-  if (
-    !Number.isSafeInteger(config.cacheBytes) ||
-    config.cacheBytes <= 0
-  ) {
+  if (!Number.isSafeInteger(config.cacheBytes) || config.cacheBytes <= 0) {
     throw new RangeError('cacheBytes must be a positive safe integer.');
   }
 
-  if (
-    !Number.isSafeInteger(config.blockBytes) ||
-    config.blockBytes <= 0
-  ) {
+  if (!Number.isSafeInteger(config.blockBytes) || config.blockBytes <= 0) {
     throw new RangeError('blockBytes must be a positive safe integer.');
   }
 
-  if (
-    !Number.isSafeInteger(config.associativity) ||
-    config.associativity <= 0
-  ) {
+  if (!Number.isSafeInteger(config.associativity) || config.associativity <= 0) {
     throw new RangeError('associativity must be a positive safe integer.');
   }
 
   if (config.cacheBytes % config.blockBytes !== 0) {
-    throw new RangeError(
-      'cacheBytes must be an integer multiple of blockBytes.',
-    );
+    throw new RangeError('cacheBytes must be an integer multiple of blockBytes.');
   }
 
   const totalLines = config.cacheBytes / config.blockBytes;
 
   if (totalLines % config.associativity !== 0) {
-    throw new RangeError(
-      'The total number of cache lines must be divisible by associativity.',
-    );
+    throw new RangeError('The total number of cache lines must be divisible by associativity.');
   }
 
   if (!Number.isFinite(config.hitCycles) || config.hitCycles < 0) {
     throw new RangeError('hitCycles must be a non-negative finite number.');
   }
 
-  if (
-    !Number.isFinite(config.missPenaltyCycles) ||
-    config.missPenaltyCycles < 0
-  ) {
-    throw new RangeError(
-      'missPenaltyCycles must be a non-negative finite number.',
-    );
+  if (!Number.isFinite(config.missPenaltyCycles) || config.missPenaltyCycles < 0) {
+    throw new RangeError('missPenaltyCycles must be a non-negative finite number.');
   }
 
-  if (
-    config.policy !== 'LRU' &&
-    config.policy !== 'FIFO' &&
-    config.policy !== 'RANDOM'
-  ) {
+  if (config.policy !== 'LRU' && config.policy !== 'FIFO' && config.policy !== 'RANDOM') {
     throw new RangeError('Unsupported cache replacement policy.');
   }
 
-  if (
-    config.writePolicy !== 'write-back' &&
-    config.writePolicy !== 'write-through'
-  ) {
+  if (config.writePolicy !== 'write-back' && config.writePolicy !== 'write-through') {
     throw new RangeError('Unsupported cache write policy.');
   }
 }
@@ -271,9 +240,7 @@ function selectReplacementWay(
  */
 function promoteToMru(set: CacheLineState[], accessedWay: number): void {
   const accessedLine = set[accessedWay]!;
-  const previousRank = accessedLine.valid
-    ? accessedLine.lruRank
-    : Number.POSITIVE_INFINITY;
+  const previousRank = accessedLine.valid ? accessedLine.lruRank : Number.POSITIVE_INFINITY;
 
   for (let way = 0; way < set.length; way++) {
     if (way === accessedWay) {
@@ -353,9 +320,8 @@ export function simulateCache(
   const setCount = totalLines / config.associativity;
   const totalSteps = accesses.length;
 
-  const sets: CacheLineState[][] = Array.from(
-    { length: setCount },
-    () => Array.from({ length: config.associativity }, createEmptyLine),
+  const sets: CacheLineState[][] = Array.from({ length: setCount }, () =>
+    Array.from({ length: config.associativity }, createEmptyLine),
   );
 
   const random = createSeededRandom(RANDOM_SEED);
@@ -379,9 +345,7 @@ export function simulateCache(
   function captureSnapshot(): void {
     const step = history.length;
     const hitRate = step === 0 ? 0 : (hits / step) * 100;
-    const amatCycles =
-      config.hitCycles +
-      (1 - hitRate / 100) * config.missPenaltyCycles;
+    const amatCycles = config.hitCycles + (1 - hitRate / 100) * config.missPenaltyCycles;
 
     const snapshotHistory = history.map((record) => ({ ...record }));
 
@@ -389,8 +353,7 @@ export function simulateCache(
       step,
       totalSteps,
       sets: sets.map((set) => set.map((line) => ({ ...line }))),
-      lastAccess:
-        step === 0 ? null : snapshotHistory[step - 1]!,
+      lastAccess: step === 0 ? null : snapshotHistory[step - 1]!,
       history: snapshotHistory,
       hits,
       misses,
@@ -409,19 +372,12 @@ export function simulateCache(
   for (let index = 0; index < totalSteps; index++) {
     const access = accesses[index]!;
 
-    if (
-      !Number.isSafeInteger(access.address) ||
-      access.address < 0
-    ) {
-      throw new RangeError(
-        `Access ${index}: address must be a non-negative safe integer.`,
-      );
+    if (!Number.isSafeInteger(access.address) || access.address < 0) {
+      throw new RangeError(`Access ${index}: address must be a non-negative safe integer.`);
     }
 
     if (access.op !== 'R' && access.op !== 'W') {
-      throw new RangeError(
-        `Access ${index}: operation must be 'R' or 'W'.`,
-      );
+      throw new RangeError(`Access ${index}: operation must be 'R' or 'W'.`);
     }
 
     const { address, op } = access;
@@ -438,9 +394,7 @@ export function simulateCache(
 
     seenBlocks.add(blockAddress);
 
-    let way = set.findIndex(
-      (line) => line.valid && line.tag === tag,
-    );
+    let way = set.findIndex((line) => line.valid && line.tag === tag);
 
     const hit = way !== -1;
     let missKind: CacheAccessRecord['missKind'] = 'none';
@@ -470,10 +424,7 @@ export function simulateCache(
       const victim = set[way]!;
 
       evicted = victim.valid;
-      writeback =
-        evicted &&
-        victim.dirty &&
-        config.writePolicy === 'write-back';
+      writeback = evicted && victim.dirty && config.writePolicy === 'write-back';
 
       if (writeback) {
         writebacks++;

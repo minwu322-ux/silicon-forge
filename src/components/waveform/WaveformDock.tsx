@@ -1,12 +1,5 @@
 import { useMemo, useState, type ReactElement } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Minus,
-  Plus,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, Minus, Plus, X } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { Radix } from '../../core/types';
 import { createSample, formatBusValue, parseHexOrDec } from '../../core/sim/engine';
@@ -29,12 +22,7 @@ function isHigh(raw: string): boolean {
   return parseHexOrDec(raw, 1) !== 0n;
 }
 
-function waveformPath(
-  values: string[],
-  width: number,
-  rowTop: number,
-  cell: number,
-): string {
+function waveformPath(values: string[], width: number, rowTop: number, cell: number): string {
   const highY = rowTop + 8;
   const lowY = rowTop + rowHeight - 8;
   if (values.length === 0) {
@@ -102,22 +90,18 @@ export function WaveformDock(): ReactElement {
   );
 
   const watchedSignals = useMemo(
-    () => netlist.watchedWires
-      .map((wireId) => netlist.wires.find((wire) => wire.id === wireId))
-      .filter((wire): wire is NonNullable<typeof wire> => wire !== undefined),
+    () =>
+      netlist.watchedWires
+        .map((wireId) => netlist.wires.find((wire) => wire.id === wireId))
+        .filter((wire): wire is NonNullable<typeof wire> => wire !== undefined),
     [netlist.watchedWires, netlist.wires],
   );
 
-  const diagramWidth = Math.max(
-    640,
-    effectiveSamples.length * cellWidth * zoom,
-  );
+  const diagramWidth = Math.max(640, effectiveSamples.length * cellWidth * zoom);
   const diagramHeight = rulerHeight + watchedSignals.length * rowHeight;
   const svgWidth = signalColumnWidth + diagramWidth;
 
-  const hoveredSample = hoveredIndex === null
-    ? undefined
-    : effectiveSamples[hoveredIndex];
+  const hoveredSample = hoveredIndex === null ? undefined : effectiveSamples[hoveredIndex];
 
   const handleMouseMove = (event: MouseEvent<SVGSVGElement>): void => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -149,9 +133,8 @@ export function WaveformDock(): ReactElement {
     URL.revokeObjectURL(url);
   };
 
-  const hoverX = hoveredIndex === null
-    ? undefined
-    : signalColumnWidth + (hoveredIndex + 0.5) * cellWidth * zoom;
+  const hoverX =
+    hoveredIndex === null ? undefined : signalColumnWidth + (hoveredIndex + 0.5) * cellWidth * zoom;
 
   return (
     <section
@@ -179,14 +162,16 @@ export function WaveformDock(): ReactElement {
             <span className="ml-2 truncate font-mono text-[11px] text-cyan-300">
               cycle {hoveredSample.cycle}
               {watchedSignals.length > 0 && ' · '}
-              {watchedSignals.map((wire) => {
-                const sample = hoveredSample.values[wire.id];
-                return `${wire.label ?? wire.id}=${formatBusValue(
-                  sample?.raw ?? '0',
-                  sample?.width ?? wire.width,
-                  radix,
-                )}`;
-              }).join('  ')}
+              {watchedSignals
+                .map((wire) => {
+                  const sample = hoveredSample.values[wire.id];
+                  return `${wire.label ?? wire.id}=${formatBusValue(
+                    sample?.raw ?? '0',
+                    sample?.width ?? wire.width,
+                    radix,
+                  )}`;
+                })
+                .join('  ')}
             </span>
           )}
         </div>
@@ -262,11 +247,7 @@ export function WaveformDock(): ReactElement {
                 aria-label="Digital timing diagram"
               >
                 <rect width={svgWidth} height={diagramHeight} fill="#020617" />
-                <rect
-                  width={signalColumnWidth}
-                  height={diagramHeight}
-                  fill="#0b1220"
-                />
+                <rect width={signalColumnWidth} height={diagramHeight} fill="#0b1220" />
                 <line
                   x1={signalColumnWidth}
                   y1="0"
@@ -367,23 +348,24 @@ export function WaveformDock(): ReactElement {
                         strokeWidth="1.5"
                         vectorEffect="non-scaling-stroke"
                       />
-                      {width > 1 && values.map((raw, index) => {
-                        const value = formatBusValue(raw, width, radix);
-                        const x = signalColumnWidth + (index + 0.5) * cellWidth * zoom;
-                        return (
-                          <text
-                            key={`value-${wire.id}-${index}`}
-                            x={x}
-                            y={rowTop + 25}
-                            fill="#67e8f9"
-                            fontSize="10"
-                            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                            textAnchor="middle"
-                          >
-                            {value}
-                          </text>
-                        );
-                      })}
+                      {width > 1 &&
+                        values.map((raw, index) => {
+                          const value = formatBusValue(raw, width, radix);
+                          const x = signalColumnWidth + (index + 0.5) * cellWidth * zoom;
+                          return (
+                            <text
+                              key={`value-${wire.id}-${index}`}
+                              x={x}
+                              y={rowTop + 25}
+                              fill="#67e8f9"
+                              fontSize="10"
+                              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                              textAnchor="middle"
+                            >
+                              {value}
+                            </text>
+                          );
+                        })}
                     </g>
                   );
                 })}

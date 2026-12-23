@@ -1,9 +1,4 @@
-import {
-  PpaMetrics,
-  PrefixArch,
-  PrefixCell,
-  PrefixGraph,
-} from '../types';
+import { PpaMetrics, PrefixArch, PrefixCell, PrefixGraph } from '../types';
 
 type SupportedWidth = 4 | 8 | 16 | 32;
 
@@ -26,10 +21,7 @@ const parseHex = (value: string, width: number): bigint => {
 
 const hexWidth = (value: bigint, width: number): string => {
   const digits = Math.ceil(width / 4);
-  return (value & ((1n << BigInt(width)) - 1n))
-    .toString(16)
-    .toUpperCase()
-    .padStart(digits, '0');
+  return (value & ((1n << BigInt(width)) - 1n)).toString(16).toUpperCase().padStart(digits, '0');
 };
 
 const log2Ceil = (value: number): number => {
@@ -71,7 +63,10 @@ const makePlan = (arch: PrefixArch, width: number): PrefixPlan => {
   }
   if (arch === 'brent-kung') {
     const up = Array.from({ length: logStages }, (_, i) => 1 << i);
-    const down = Array.from({ length: Math.max(0, logStages - 1) }, (_, i) => 1 << (logStages - 2 - i));
+    const down = Array.from(
+      { length: Math.max(0, logStages - 1) },
+      (_, i) => 1 << (logStages - 2 - i),
+    );
     return {
       distances: [...up, ...down],
       combine: (stage, bit, distance): boolean => {
@@ -90,15 +85,9 @@ const makePlan = (arch: PrefixArch, width: number): PrefixPlan => {
   };
 };
 
-const makeMetrics = (
-  arch: PrefixArch,
-  width: number,
-  cells: PrefixCell[],
-): PpaMetrics => {
-  const logicLevels =
-    arch === 'ripple' ? width + 1 : log2Ceil(width) + 1;
-  const maxFanout =
-    arch === 'ripple' ? 3 : arch === 'brent-kung' ? 3 : 4;
+const makeMetrics = (arch: PrefixArch, width: number, cells: PrefixCell[]): PpaMetrics => {
+  const logicLevels = arch === 'ripple' ? width + 1 : log2Ceil(width) + 1;
+  const maxFanout = arch === 'ripple' ? 3 : arch === 'brent-kung' ? 3 : 4;
   const totalWireLength = cells.reduce((sum, cell) => {
     const inputLength = cell.inputs.reduce(
       (length, input) => length + Math.abs(cell.bit - input.bit) + 1,
@@ -109,9 +98,7 @@ const makeMetrics = (
   const cellCount = cells.length;
   const estDelayPs = 18 * logicLevels + 2 * maxFanout;
   const estAreaNand2 = cellCount * 4.5 + width * 2.5;
-  const estEnergyPj =
-    (cellCount * 0.035 + totalWireLength * 0.004) *
-    (1 + logicLevels * 0.08);
+  const estEnergyPj = (cellCount * 0.035 + totalWireLength * 0.004) * (1 + logicLevels * 0.08);
 
   return {
     label: `${arch}-${width}`,
@@ -176,9 +163,7 @@ export const buildPrefixAdder = (
       }
       if (plan.combine(stage, bit, distance) && bit >= distance) {
         const lowerBit =
-          arch === 'sklansky'
-            ? Math.floor(bit / distance) * distance - 1
-            : bit - distance;
+          arch === 'sklansky' ? Math.floor(bit / distance) * distance - 1 : bit - distance;
         const lower = cellMap.get(`${stage - 1}:${lowerBit}`);
         if (lower === undefined) {
           throw new Error('Internal prefix graph lower reference error');
@@ -187,7 +172,12 @@ export const buildPrefixAdder = (
           id: `s${stage}_b${bit}`,
           stage,
           bit,
-          kind: lowerBit === 0 || (previous.p & lower.p) === 0 ? (bit === stage && arch === 'ripple' ? 'gray' : 'black') : 'black',
+          kind:
+            lowerBit === 0 || (previous.p & lower.p) === 0
+              ? bit === stage && arch === 'ripple'
+                ? 'gray'
+                : 'black'
+              : 'black',
           inputs: [
             { stage: stage - 1, bit },
             { stage: stage - 1, bit: lowerBit },
@@ -219,21 +209,13 @@ export const buildPrefixAdder = (
     if (pre === undefined || (bit > 0 && prevPrefix === undefined)) {
       throw new Error('Internal final prefix reference error');
     }
-    const carry =
-      bit === 0 || prevPrefix === undefined
-        ? cin
-        : prevPrefix.g | (prevPrefix.p & cin);
+    const carry = bit === 0 || prevPrefix === undefined ? cin : prevPrefix.g | (prevPrefix.p & cin);
     sumCells.push({
       id: `sum_${bit}`,
       stage: finalStage + 1,
       bit,
       kind: 'sum',
-      inputs: [
-        { stage: 0, bit },
-        ...(bit === 0
-          ? []
-          : [{ stage: finalStage, bit: bit - 1 }]),
-      ],
+      inputs: [{ stage: 0, bit }, ...(bit === 0 ? [] : [{ stage: finalStage, bit: bit - 1 }])],
       p: pre.p,
       g: carry,
       onCriticalPath: false,
@@ -296,7 +278,5 @@ export const compareAllPrefixAdders = (
     'sklansky',
     'han-carlson',
   ];
-  return architectures.map(
-    (arch) => buildPrefixAdder(arch, width, a, b, carry).metrics,
-  );
+  return architectures.map((arch) => buildPrefixAdder(arch, width, a, b, carry).metrics);
 };

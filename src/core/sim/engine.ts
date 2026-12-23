@@ -78,9 +78,7 @@ export function formatBusValue(hex: string, width: number, radix: Radix): string
   }
   if (radix === 'signed') {
     const signBit = width > 0 ? 1n << BigInt(width - 1) : 0n;
-    const signed = width > 0 && (value & signBit) !== 0n
-      ? value - (1n << BigInt(width))
-      : value;
+    const signed = width > 0 && (value & signBit) !== 0n ? value - (1n << BigInt(width)) : value;
     return signed.toString(10);
   }
   const bits = maskWidth(value, width).toString(2).padStart(Math.max(1, width), '0');
@@ -130,11 +128,7 @@ function nodeInputs(
   return node.inputs.map((port) => inputValue(node, port.id, incoming, wireValues, node.width));
 }
 
-function evaluateNode(
-  node: CircuitNode,
-  values: bigint[],
-  previous: SimState,
-): bigint {
+function evaluateNode(node: CircuitNode, values: bigint[], previous: SimState): bigint {
   const width = outputWidth(node);
   const mask = widthMask(width);
   const a = values[0] ?? 0n;
@@ -295,9 +289,8 @@ function makeTiming(
   for (const node of netlist.nodes) {
     if (!nonGateKinds.has(node.kind)) {
       gateCount += 1;
-      approxTransistors += Math.max(1, node.width) * (
-        node.kind === 'NOT' ? 2 : node.kind === 'XOR' ? 12 : 6
-      );
+      approxTransistors +=
+        Math.max(1, node.width) * (node.kind === 'NOT' ? 2 : node.kind === 'XOR' ? 12 : 6);
     }
   }
   return {

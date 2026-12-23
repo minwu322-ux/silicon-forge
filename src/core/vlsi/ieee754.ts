@@ -23,7 +23,13 @@ function bitLength(value: bigint): number {
   return value === 0n ? 0 : value.toString(2).length;
 }
 
-function encodeBinary(significand: bigint, exponent: number, negative: boolean, fractionBits: number, exponentBits: number): number {
+function encodeBinary(
+  significand: bigint,
+  exponent: number,
+  negative: boolean,
+  fractionBits: number,
+  exponentBits: number,
+): number {
   const signShift = fractionBits + exponentBits;
   const sign = negative ? 2 ** signShift : 0;
   const exponentMask = 2 ** exponentBits - 1;
@@ -54,15 +60,17 @@ function encodeBinary(significand: bigint, exponent: number, negative: boolean, 
 
 function encodeNumber(value: number, fractionBits: number, exponentBits: number): number {
   const bits = float64Bits(value);
-  const negative = (bits >> 63n) !== 0n;
+  const negative = bits >> 63n !== 0n;
   const rawExponent = Number((bits >> 52n) & 0x7ffn);
   const fraction = bits & ((1n << 52n) - 1n);
   const maxExponent = 2 ** exponentBits - 1;
 
   if (rawExponent === 0x7ff) {
-    return (negative ? 2 ** (fractionBits + exponentBits) : 0)
-      + maxExponent * 2 ** fractionBits
-      + (fraction === 0n ? 0 : 2 ** (fractionBits - 1));
+    return (
+      (negative ? 2 ** (fractionBits + exponentBits) : 0) +
+      maxExponent * 2 ** fractionBits +
+      (fraction === 0n ? 0 : 2 ** (fractionBits - 1))
+    );
   }
 
   if (rawExponent === 0 && fraction === 0n) {
@@ -74,7 +82,12 @@ function encodeNumber(value: number, fractionBits: number, exponentBits: number)
   return encodeBinary(significand, exponent, negative, fractionBits, exponentBits);
 }
 
-function decodeBits(rawBits: number, fractionBits: number, exponentBits: number, precision: 'fp32' | 'fp16'): Ieee754Breakdown {
+function decodeBits(
+  rawBits: number,
+  fractionBits: number,
+  exponentBits: number,
+  precision: 'fp32' | 'fp16',
+): Ieee754Breakdown {
   const signShift = fractionBits + exponentBits;
   const sign = (rawBits >>> signShift) & 1;
   const exponentMask = 2 ** exponentBits - 1;
@@ -148,7 +161,10 @@ export function decodeFloat16Bits(bits16: number): Ieee754Breakdown {
   return decodeBits(bits16 & 0xffff, 10, 5, 'fp16');
 }
 
-export function toggleIeeeBit(breakdown: Ieee754Breakdown, bitIndexFromMsb: number): Ieee754Breakdown {
+export function toggleIeeeBit(
+  breakdown: Ieee754Breakdown,
+  bitIndexFromMsb: number,
+): Ieee754Breakdown {
   const width = breakdown.precision === 'fp32' ? 32 : 16;
   if (!Number.isInteger(bitIndexFromMsb) || bitIndexFromMsb < 0 || bitIndexFromMsb >= width) {
     throw new RangeError(`Bit index must be an integer from 0 to ${width - 1}`);
@@ -159,7 +175,7 @@ export function toggleIeeeBit(breakdown: Ieee754Breakdown, bitIndexFromMsb: numb
 
 function exactParts(value: number): { significand: bigint; exponent: number; negative: boolean } {
   const bits = float64Bits(value);
-  const negative = (bits >> 63n) !== 0n;
+  const negative = bits >> 63n !== 0n;
   const rawExponent = Number((bits >> 52n) & 0x7ffn);
   const fraction = bits & ((1n << 52n) - 1n);
   if (rawExponent === 0x7ff) throw new RangeError('FMA operands must be finite');
@@ -180,15 +196,18 @@ function exactFmaBits(a: number, b: number, c: number): number {
   const signedTerm = addend.negative ? -term : term;
   const total = signedProduct + signedTerm;
   if (total === 0n) {
-    const negativeZero = productSignificand === 0n && addend.significand === 0n
-      && (left.negative !== right.negative) && addend.negative;
+    const negativeZero =
+      productSignificand === 0n &&
+      addend.significand === 0n &&
+      left.negative !== right.negative &&
+      addend.negative;
     return negativeZero ? 0x80000000 : 0;
   }
   return encodeBinary(total < 0n ? -total : total, commonExponent, total < 0n, 23, 8);
 }
 
 function orderedFloat32(bits: number): number {
-  return (bits & 0x80000000) !== 0 ? (~bits) >>> 0 : (bits | 0x80000000) >>> 0;
+  return (bits & 0x80000000) !== 0 ? ~bits >>> 0 : (bits | 0x80000000) >>> 0;
 }
 
 export function compareFma(a: number, b: number, c: number): FmaResult {
@@ -198,9 +217,10 @@ export function compareFma(a: number, b: number, c: number): FmaResult {
   const fmaFp32 = view.getFloat32(0, false);
   const exactDouble = a * b + c;
   const separateBits = encodeNumber(separateFp32, 23, 8);
-  const ulpDiff = Number.isNaN(separateFp32) || Number.isNaN(fmaFp32)
-    ? 0
-    : Math.abs(orderedFloat32(separateBits) - orderedFloat32(fmaBits));
+  const ulpDiff =
+    Number.isNaN(separateFp32) || Number.isNaN(fmaFp32)
+      ? 0
+      : Math.abs(orderedFloat32(separateBits) - orderedFloat32(fmaBits));
   return {
     a,
     b,
