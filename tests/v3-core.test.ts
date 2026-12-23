@@ -36,3 +36,39 @@ describe('Tomasulo', () => {
   });
   it('validates bounds', () => expect(() => simulateTomasulo([], -1)).toThrow());
 });
+
+describe('IEEE-754 bit toggling, Tomasulo WAW/WAR renaming, and NoC invariants', () => {
+  it('flips sign, exponent, and mantissa bits cleanly on FP32 and FP16', async () => {
+    const { decodeFloat16, decodeFloat32, toggleIeeeBit } = await import('../src/core/vlsi/ieee754');
+    const fp32 = decodeFloat32(1);
+    expect(toggleIeeeBit(fp32, 0).value).toBe(-1);
+    expect(toggleIeeeBit(toggleIeeeBit(fp32, 0), 0).value).toBe(1);
+    const fp16 = decodeFloat16(2);
+    expect(toggleIeeeBit(fp16, 0).value).toBe(-2);
+    expect(toggleIeeeBit(fp16, 15).bits).not.toBe(fp16.bits);
+  });
+
+  it('resolves WAW/WAR register renaming hazards accurately in Tomasulo', () => {
+    const snaps = simulateTomasulo(
+      [
+        { op: 'LOAD', destination: 'r1', left: 6 },
+        { op: 'MUL', destination: 'r2', left: 'r1', right: 3 },
+        { op: 'LOAD', destination: 'r1', left: 9 },
+        { op: 'ADD', destination: 'r3', left: 'r1', right: 'r2' },
+        { op: 'ADD', destination: 'r2', left: 'r3', right: 1 },
+      ],
+      60,
+    );
+    const last = snaps.at(-1)!;
+    expect(last.registers).toEqual({ r1: 9, r2: 28, r3: 27 });
+    expect(last.retired).toBe(5);
+  });
+
+  it('produces identical hop counts across XY and YX NoC routes', () => {
+    for (let s = 0; s < 16; s++) {
+      for (let d = 0; d < 16; d++) {
+        expect(routeMesh(s, d, 'XY').length).toBe(routeMesh(s, d, 'YX').length);
+      }
+    }
+  });
+});

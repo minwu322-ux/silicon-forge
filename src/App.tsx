@@ -1,18 +1,29 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { TopBar } from './components/layout/TopBar';
 import { useIdeStore } from './store/useIdeStore';
-import SchematicCanvas from './components/schematic/SchematicCanvas';
-import { WaveformDock } from './components/waveform/WaveformDock';
-import PrefixAdderStudio from './components/vlsi/PrefixAdderStudio';
-import MultiplierStudio from './components/vlsi/MultiplierStudio';
-import SystolicStudio from './components/vlsi/SystolicStudio';
-import { VerilogPanel } from './components/verilog/VerilogPanel';
-import RiscvStudio from './components/vlsi/RiscvStudio';
-import CacheStudio from './components/vlsi/CacheStudio';
-import LogicFpStudio from './components/vlsi/LogicFpStudio';
-import NocStudio from './components/vlsi/NocStudio';
-import TomasuloStudio from './components/vlsi/TomasuloStudio';
-import DspStudio from './components/vlsi/DspStudio';
+
+const SchematicCanvas = lazy(() => import('./components/schematic/SchematicCanvas'));
+const WaveformDock = lazy(() =>
+  import('./components/waveform/WaveformDock').then((m) => ({ default: m.WaveformDock })),
+);
+const PrefixAdderStudio = lazy(() => import('./components/vlsi/PrefixAdderStudio'));
+const MultiplierStudio = lazy(() => import('./components/vlsi/MultiplierStudio'));
+const SystolicStudio = lazy(() => import('./components/vlsi/SystolicStudio'));
+const VerilogPanel = lazy(() =>
+  import('./components/verilog/VerilogPanel').then((m) => ({ default: m.VerilogPanel })),
+);
+const RiscvStudio = lazy(() => import('./components/vlsi/RiscvStudio'));
+const CacheStudio = lazy(() => import('./components/vlsi/CacheStudio'));
+const LogicFpStudio = lazy(() => import('./components/vlsi/LogicFpStudio'));
+const NocStudio = lazy(() => import('./components/vlsi/NocStudio'));
+const TomasuloStudio = lazy(() => import('./components/vlsi/TomasuloStudio'));
+const DspStudio = lazy(() => import('./components/vlsi/DspStudio'));
+
+const StudioFallback = () => (
+  <div className="flex h-full items-center justify-center p-8 text-xs text-[var(--sf-muted)]">
+    Loading studio…
+  </div>
+);
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -72,7 +83,9 @@ export default function App() {
       {mode === 'schematic' ? (
         <main className="flex min-h-0 flex-1 flex-col">
           <section className="min-h-0 flex-1">
-            <SchematicCanvas />
+            <Suspense fallback={<StudioFallback />}>
+              <SchematicCanvas />
+            </Suspense>
           </section>
           <div
             className={`shrink-0 border-t border-[var(--sf-border)] transition-[height] ${waveformOpen ? 'h-[210px]' : 'h-9'}`}
@@ -86,23 +99,27 @@ export default function App() {
             </button>
             {waveformOpen && (
               <div className="h-[174px]">
-                <WaveformDock />
+                <Suspense fallback={null}>
+                  <WaveformDock />
+                </Suspense>
               </div>
             )}
           </div>
         </main>
       ) : (
         <main className="min-h-0 flex-1 overflow-auto">
-          {mode === 'prefix-adder' && <PrefixAdderStudio />}
-          {mode === 'multiplier' && <MultiplierStudio />}
-          {mode === 'systolic' && <SystolicStudio />}
-          {mode === 'verilog' && <VerilogPanel />}
-          {mode === 'riscv' && <RiscvStudio />}
-          {mode === 'cache' && <CacheStudio />}
-          {mode === 'logic-fp' && <LogicFpStudio />}
-          {mode === 'noc' && <NocStudio />}
-          {mode === 'tomasulo' && <TomasuloStudio />}
-          {mode === 'dsp' && <DspStudio />}
+          <Suspense fallback={<StudioFallback />}>
+            {mode === 'prefix-adder' && <PrefixAdderStudio />}
+            {mode === 'multiplier' && <MultiplierStudio />}
+            {mode === 'systolic' && <SystolicStudio />}
+            {mode === 'verilog' && <VerilogPanel />}
+            {mode === 'riscv' && <RiscvStudio />}
+            {mode === 'cache' && <CacheStudio />}
+            {mode === 'logic-fp' && <LogicFpStudio />}
+            {mode === 'noc' && <NocStudio />}
+            {mode === 'tomasulo' && <TomasuloStudio />}
+            {mode === 'dsp' && <DspStudio />}
+          </Suspense>
         </main>
       )}
     </div>
